@@ -1,0 +1,19 @@
+{
+    "python.terminal.activateEnvironment": true,
+    "python-envs.pythonProjects": [
+        {
+            "path": ".",
+            "envManager": "renan-r-santos.pixi-code:pixi",
+            "packageManager": "renan-r-santos.pixi-code:pixi"
+        }
+    ],
+    "dart.flutterSdkPath": "QNCApp/apps/client/.fvm/flutter_sdk",
+    "search.exclude": {
+        "**/.fvm": true,
+        "**/.pixi": true
+    },
+    "files.watcherExclude": {
+        "**/.fvm": true,
+        "**/.pixi": true
+    }
+}

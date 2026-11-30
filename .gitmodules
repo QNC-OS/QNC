@@ -1,0 +1,21 @@
+[submodule "Neuroscience_VC"]
+	path = Neuroscience_VC
+	url = https://github.com/QNC-OS/Neuroscience_VC.git
+[submodule "QNeuroCompass"]
+	path = QNeuroCompass
+	url = https://github.com/QNC-OS/QNeuroCompass.git
+[submodule "QNeuroChains"]
+	path = QNeuroChains
+	url = https://github.com/QNC-OS/QNeuroChains.git
+[submodule "QNCognitome"]
+	path = QNCognitome
+	url = https://github.com/QNC-OS/QNCognitome.git
+[submodule "QNCApp"]
+	path = QNCApp
+	url = https://github.com/QNC-OS/QNCApp.git
+[submodule "AudioDRT"]
+	path = AudioDRT
+	url = https://github.com/Vendogor/AudioDRT.git
+[submodule "auto-farm"]
+	path = auto-farm
+	url = https://github.com/QNC-OS/auto-farm.git
