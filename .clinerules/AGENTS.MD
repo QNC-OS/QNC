@@ -1,31 +1,215 @@
 # Agent Architecture & Workflow Guidelines (QNC Ecosystem)
 
-## 1. Repository & Submodule Topology
+## 1. Иерархия источников истины (Source of Truth)
 
-`QNC` is an umbrella meta-repository. The following directories are **independent Git submodules** with their own remotes and commit histories:
+При возникновении противоречий между источниками используйте приоритет:
 
-- `QNCApp/` — Main product monorepo (`github.com/QNC-OS/QNCApp`).
-- `AudioDRT/` — Audio diffusion, adapters (CLAP/CLIP/MusicGen), and processing pipelines.
-- `QNeuroChains/` (includes nested `QNChainRL/`) — Computational neurodynamics, interactomics, and RL models.
-- `QNCognitome/` — Cognitive modeling modules.
-- `QNeuroCompass/` (includes `clinicalcompass2026_Resonance/`) — Clinical CDSS reference stack (FastAPI + React/React Native).
-- `Neuroscience_VC/` — Legal, governance, and venture documentation.
+1. **Source code** — фактически выполняемый код (Go, Python, Dart).
+2. **Lock- и environment-файлы** — `pixi.lock`, `go.sum`, `pubspec.lock`, `.fvmrc`, `pixi.toml`, `go.mod`.
+3. **API-контракты** — OpenAPI, Protobuf, JSON-схемы DTO.
+4. **SDD / Architecture docs** — описание намерений, могут устареть.
+5. **White Paper / исследования / заметки** — только контекст, не источник реализации.
 
-### Strict Git Rules for Agents
+**Правило:** Код приоритетнее документации. При расхождении код считается верным до тех пор, пока оператор не решит, что корректировать: код под документацию или документацию под код.
 
-- **Never** treat submodule files as part of the root `QNC` git history.
-- Before checking `git status`, staging, or committing changes inside `QNCApp` (or any other submodule), `cd` into that specific submodule directory first.
-- **Never** commit ignored caches, SDKs, or build artifacts (`.pixi/`, `.fvm/`, `.dart_tool/`, `build/`, `*.exe`, `*.iml`, `.idea/`, `.env`, or nested `.vscode/`).
-- Keep `pubspec.lock`, `.fvmrc`, `go.mod`, `go.sum`, `pixi.toml`, and `pixi.lock` tracked in version control.
+## 2. Стек и окружения (обязательно к исполнению)
 
-## 2. Service Boundaries (`QNCApp`)
+### Python / Pixi (строго)
+- Вся работа с Python выполняется **исключительно** через Pixi: `pixi run <команда>`.
+- Запрещено использовать `pip`, `conda`, `uv`, `poetry`, `pyenv`, а также вызывать bare `python` / `python.exe` вне `pixi run`.
+- Агенты, работающие во внешних терминалах (вне VS Code), обязаны явно вызывать `pixi run python ...` или `pixi run <task>` из корня репозитория `C:\_\\QNC`.
+- Установка пакетов: `pixi add <пакет>` (conda-forge) или `pixi add --pypi <пакет>` (только PyPI). Удаление: `pixi remove <пакет>`.
+- Все команды Pixi запускаются из корня репозитория `C:\_\\QNC`.
+- Источником истины окружения являются `pixi.toml` и `pixi.lock`. **Оба файла отслеживаются в Git.**
+- Версии Python и зависимостей меняются только с согласия оператора.
+- Добавление новой библиотеки требует одобрения оператора.
+- Локальная разработка — только CPU (AMD Ryzen 5 5500U). Не устанавливать CUDA- или DirectML-пакеты в дефолтное окружение.
 
-- **`apps/client` (Flutter / Dart):** Cross-platform UI (`android`, `ios`, `web`, package ID `com.qncos.qncapp`). Communicates **only** with the Go Core API (`services/go`). Never connect the Flutter client directly to Python ML workers or databases.
-- **`services/go` (Go):** Primary API Gateway, authentication, business logic, database persistence, task orchestration, and high-throughput non-ML computations. Communicates internally with `services/python` via REST/HTTP or gRPC.
-- **`services/python` & `services/modules` (Python / FastAPI):** Isolated ML/AI inference and computational modeling worker. Wraps domain algorithms (e.g., `genotypers` and research modules).
-- **Isolation Rule:** Do **NOT** mix JS/TS dependencies or legacy code from `QNeuroCompass/clinicalcompass2026_Resonance` into `QNCApp`.
+### Go (строго)
+- Все команды Go (`go build`, `go run`, `go test`, `go mod tidy`, `go vet`, `govulncheck`) выполняются **только** внутри `QNCApp/services/go`, где находится `go.mod` (`module github.com/QNC-OS/QNCApp/services/go`, `go 1.27.4`).
+- После добавления/удаления импортов обязательно выполнить `go mod tidy` и закоммитить изменённые `go.mod` / `go.sum`.
+- Перед коммитом выполнить `go vet ./...` и `govulncheck ./...` (если инструмент установлен).
+- Версии Go и зависимостей меняются только с согласия оператора.
 
-## 3. Coding & Naming Conventions
+### Flutter / Dart (строго)
+- Все команды Flutter/Dart выполняются **только** с префиксом `fvm` и **только** внутри `QNCApp/apps/client`.
+- Запрещено вызывать глобальные `flutter` / `dart` напрямую.
+- Версия SDK фиксирована в `.fvmrc` (`flutter: 3.50.1`). Не изменять `.fvmrc`, `pubspec.yaml` и версии зависимостей без согласования с оператором.
+- Зависимости: `fvm flutter pub get` / `fvm flutter pub add <пакет>`.
+- Анализ и тесты: `fvm dart analyze` / `fvm flutter test`. Веб-превью на Windows: `fvm flutter run -d edge`.
 
-- **Naming:** Use `Q` / `QNC` / `QNCApp` prefixes consistently. Avoid using the word "quantum" in code, documentation, or naming.
-- **Type Safety:** Enforce strict typing across all three stacks — Pydantic models and type hints in Python, explicit structs/interfaces and error handling in Go, and strong typing with `flutter_lints` in Dart.
+### Терминал (Windows PowerShell)
+- Писать команды только для PowerShell. Не использовать `rm -rf`, `export VAR=...`, цепочки `&&`. Использовать cmdlet'ы PowerShell или разделитель `;`.
+- Shell-скрипты `.sh` (например, из `QNeuroChains/scripts/`) запускать через Git Bash или WSL, не в PowerShell.
+
+## 3. Git и сабмодули (обязательно к исполнению)
+
+### Работа с сабмодулями
+- Каталоги `QNCApp`, `AudioDRT`, `QNeuroChains` (+ вложенный `QNChainRL`), `QNCognitome`, `QNeuroCompass` (+ вложенный `clinicalcompass2026_Resonance`), `Neuroscience_VC`, `auto-farm` — это **независимые Git-сабмодули**.
+- Любая Git-операция внутри сабмодуля выполняется только после перехода в его каталог: `cd <имя_сабмодуля>`.
+- Никогда не коммитить в корне meta-репозитория, не проверив предварительно `git submodule status` и `git diff --submodule` в каждом сабмодуле. Запрещено фиксировать грязный или detached-указатель сабмодуля.
+- Вложенные сабмодули (`QNChainRL`, `VKYSync`) требуют двойной проверки указателей.
+
+### Протокол коммита (обязательно)
+1. Перед любым коммитом вывести `git status --short` (корень + все сабмодули) и `git diff --cached`.
+2. Подготовить описание коммита в формате: `scope: краткое описание` (например, `services/go: добавить эндпоинт ...`).
+3. **Обязательно спросить у оператора:** *«Закоммитить изменения? (да/нет)»*.
+4. Выполнить `git commit` только после явного согласия оператора.
+5. После коммита снова проверить `git status --short` и `git submodule status` — должно быть чисто.
+
+### Безопасность секретов
+- Жёсткий запрет на чтение, вывод, логирование или передачу в контекст LLM содержимого `.env`, `.envrc`, `.streamlit/secrets.toml`, переменных окружения с токенами/ключами.
+- Если файл `.env` существует локально — считать его только для чтения, никогда не коммитить и не вставлять его фрагменты в код или промпты.
+- Использовать только `.env.example` как шаблон без реальных значений.
+- Секреты передаются через переменные окружения или секретный менеджер (Docker secrets, OS-level, либо иной способ, согласованный с оператором).
+- Конфигурация размещается только в `configs/` или в реестре Pixi/VS Code; разбрасывание конфигов по репозиторию запрещено.
+
+### Гигиена репозитория
+- Перед завершением задачи удалить все временные файлы агентов: `tempCodeRunnerFile.py`, scratch-блокноты, временные `.py`/`.go`/`.dart` скрипты, `__pycache__`, `.ruff_cache`, `.pytest_cache`, `.ipynb_checkpoints`.
+- Не оставлять отладочный вывод (`print`, `console.log`, `fmt.Println` без цели) в финальном коде.
+- Не коммитить экспериментальные артебуты из `notebooks/`, `scripts/`, `data/` без предварительной очистки и согласия оператора.
+
+## 4. DevSecOps и информационная безопасность (обязательно к исполнению)
+
+### Управление секретами и уязвимостями
+- Запрет на хранение секретов (API-ключи, токены, пароли, приватные ключи, сертификаты) в коде, конфигах или коммитах.
+- `.env`, `.envrc`, `.streamlit/secrets.toml` — только локально, никогда не коммитить.
+- Агент не читает и не выводит содержимое secret-файлов в контекст LLM.
+- При подозрении на утечку секрета — немедленно остановить работу и уведомить оператора.
+
+### Безопасность зависимостей
+- Перед добавлением новой зависимости (`pixi add`, `go get`, `fvm flutter pub add`) проверить наличие известных уязвимостей.
+- Python: `pixi list` + ручная проверка CVE через оператора.
+- Go: `govulncheck ./...` (если установлен) перед коммитом.
+- Flutter/Dart: `fvm flutter pub outdated` + проверка pub advisories.
+- Версии зависимостей меняются только с согласия оператора.
+
+### Аутентификация и авторизация (Go API)
+- Все endpoints Go API требуют аутентификации (кроме публично объявленных оператором).
+- RBAC разделяется по ролям (врач, пациент, админ, исследователь) без дублирования правил в нескольких источниках.
+- JWT/токены не хранить в локальном хранилище клиента без шифрования; срок жизни токена ограничен.
+- Запрет на IDOR, Broken Access Control, Mass Assignment.
+
+### Защита медицинских данных (PHI/PII, MedTech)
+- Персональные и медицинские данные не логируются в открытом виде.
+- Принцип минимально необходимого доступа (need-to-know).
+- Consent-based access: доступ к данным только при согласии пользователя/пациента.
+- Аудит действий пользователей (кто, когда, что делал с данными пациента).
+- Соблюдение 152-ФЗ (при обработке данных граждан РФ) и клинической тайны.
+
+### Безопасная разработка (статический анализ)
+- Обязательный статический анализ перед коммитом: `fvm dart analyze`, `go vet`, `govulncheck`, `pixi run <linter>` (руф/мипи и эквиваленты).
+- Нет пустых `except`/`catch` блоков без обработки.
+- Валидация всех входных данных на границах API (DTO, OpenAPI schema).
+- Обработка ошибок: явное логирование, нет подавления исключений без причины.
+
+## 5. MLOps и ClearML (обязательно к исполнению)
+
+### Эксперименты и трекинг
+- Все ML-эксперименты (обучение, оценка, инференс) регистрируются в ClearML.
+- Использовать ClearML Tasks для отслеживания гиперпараметров, метрик, артефактов, логов.
+- Каждый эксперимент должен иметь понятное имя, теги и ссылку на коммит кода.
+- ClearML можно разворачивать локально (бесплатная версия) или использовать удалённый сервер — уточнить у оператора перед запуском.
+
+### Версионирование данных и моделей
+- Датасеты версионируются через ClearML Datasets (или внешний DVC, если оператор решит иначе).
+- Обученные модели регистрируются в ClearML Model Registry со статусами (development, staging, production).
+- Модель не переходит в production без валидации на отдельном holdout-сете и одобрения оператора.
+
+### Воспроизводимость
+- Среда экспериментов фиксируется через Pixi (`pixi.lock`).
+- Случайные зерна (seed) фиксируются в коде и конфиге.
+- Версии библиотек (torch, numpy, scikit-learn и т.д.) зафиксированы в `pixi.toml` / `pixi.lock`.
+
+### Разделение research и production
+- Исследовательские ноутбуки (`notebooks/`, `scripts/`) не коммитить как Production-код без ревью и очистки.
+- Production ML-код живёт в `QNCApp/services/python` и `QNCApp/services/modules` с тестами и линтингом.
+- Research-код в `QNeuroChains` не должен напрямую зависеть от Production Go API без контракта.
+
+### Ресурсы и Compute
+- Локальная разработка — только CPU (AMD Ryzen 5 5500U). Нет CUDA/DirectML в дефолтном окружении.
+- Обучение больших моделей — через ClearML Remotely или удалённую очередь, не локально без согласия оператора.
+
+### Интеграция с бэкендом
+- ML-сервисы (`services/python`) доступны Go API только через REST/gRPC контракты.
+- Прямое подключение Flutter к ML-воркерам запрещено (кроме одобренного оператором исключения).
+- GraphQL и сокетные соединения (WebSocket, gRPC-stream) разрешены только с явного одобрения оператора и требуют формализованного контракта.
+
+## 6. Интеграционные контракты и доменная специфика (обязательно к исполнению)
+
+### Архитектурные границы (QNCApp)
+- Клиент Flutter (`apps/client`) общается **только** с Go Core API (`services/go`).
+- Go API взаимодействует с Python/ML-воркерами (`services/python`, `services/modules`) только через REST/HTTP или gRPC.
+- Запрещено смешивать JS/TS-зависимости или legacy-код из `QNeuroCompass/clinicalcompass2026_Resonance` в `QNCApp`.
+
+### Синхронизация схем данных
+- Любое изменение структуры данных (DTO, OpenAPI, Protobuf, JSON-схема) должно быть отражено **одновременно** во всех трёх стеках: Go (struct), Python (Pydantic), Dart (модель).
+- Источником истины для схемы считается один согласованный файл спецификации; ручное дублирование полей без проверки на стороне агента запрещено.
+
+### Типобезопасность и размерности
+- В вычислительных/биофизических модулях (нейродинамика, лиганд-рецепторное взаимодействие, RL) строго валидировать тензорные размерности, единицы измерения и диапазоны значений на границах стека (Go ↔ Python ↔ Dart).
+- Использовать явные типы: Pydantic-модели в Python, интерфейсы/структуры в Go, строгая типизация с `flutter_lints` в Dart.
+
+### Медицинские и фармакологические константы
+- Запрет на хардкод медицинских, фармакологических или биофизических констант без ссылки на источник (статья, документация, конфигурационный файл).
+- Все константы выносить в конфиги (`configs/`) с комментарием-ссылкой на источник и датой проверки.
+
+### Клиническая безопасность (MedTech)
+- Платформа не заменяет врача и не принимает решения за врача.
+- Запрещено: автодиагностика, изменение диагноза, назначение/изменение/отмена терапии, автоматическая маршрутизация пациента, автоматическая смена плана лечения.
+- Разрешено: анализ рисков, анализ траекторий, анализ приверженности, алертинг, поиск паттернов, подготовка инсайтов и пояснений врачу.
+- Каждый новый алерт обязан содержать: источник данных, правило срабатывания, объяснение, клиническое обоснование, предполагаемое действие врача. Обязательно поддерживать Explainability.
+
+### Порядок принятия решений (Decision Rules)
+1. Проверить текущее состояние в коде, лок-файлах, тестах.
+2. Определить поверхность изменений (какие сервисы затрагиваются).
+3. Проверить влияние на контракты (меняется ли OpenAPI/Protobuf/DTO? Затронут ли Flutter?).
+4. При межстековом изменении, breaking change или отклонении от документов — спросить у оператора перед кодом.
+5. Реализовать минимально достаточное решение (локальный фикс вместо массового рефакторинга).
+6. Протестировать и пролинтить все затронутые стек-команды.
+7. Обновлять документацию только по подтверждению оператора.
+8. Подготовить коммит и спросить у оператора перед `git commit`.
+
+### Backend Adaptation Policy
+- Предпочитать менять **бэкенд (Go)**, а не клиента Flutter.
+- Любой breaking change в межсервисном контракте требует version bump (`/api/v1`, `/api/v2` и т.д.) и синхронного обновления всех зависимых сторон в одном наборе изменений.
+- Compatibility layer (mapper, BFF, aggregating endpoint) разрешен при необходимости поддержки старых клиентов.
+
+## 7. Локальные правила для сабмодулей (хранятся в корне `.clinerules/`, именование `SubmoduleName_`)
+
+### QNCApp_Perimeter
+- Стек: Go Core API (`QNCApp/services/go`), Flutter клиент (`QNCApp/apps/client`), Python/ML (`QNCApp/services/python`, `QNCApp/services/modules` — только через корневой Pixi).
+- Flutter → только Go API. Python-воркеры не доступны клиенту напрямую.
+- Не коммитить `.idea/`, `.fvm/`, `.dart_tool/`, `build/`, `*.iml` из `apps/client`.
+- Существующий `apps/client/.idea` оставить на месте, не переносить.
+
+### QNeuroChains_PixiAndScripts
+- Python/RL/нейродинамика — только через корневой Pixi (`pixi run` из `C:\_\\QNC`).
+- `QNChainRL` — вложенный сабмодуль; соблюдать правила сабмодулей (переход `cd`, проверка `git submodule status`).
+- Shell-скрипты в `scripts/` (`deploy.sh`, `install.sh`, `train.sh`) на Windows требуют Git Bash / WSL; не запускать напрямую в PowerShell.
+- Экспериментальные артебуты из `notebooks/`, `data/` — не коммитить без очистки.
+
+### QNeuroCompass_Isolation
+- Стек `clinicalcompass2026_Resonance` (FastAPI + React/React Native) **не смешивать** с `QNCApp`.
+- Для Python-части использовать корневой Pixi; для React/React Native — отдельные правила, не относящиеся к Flutter/Dart QNCApp.
+
+### AudioDRT_DockerAndPixi
+- Audio diffusion / CLAP / CLIP / MusicGen — только через корневой Pixi.
+- `docker-compose.yaml` поднимает `api` (uvicorn :8000), `worker` (celery), `redis`. При изменении портов или volume свериться с оператором.
+
+## 8. Чек-лист завершения задачи (обязательно к исполнению перед сообщением об окончании)
+
+Агент обязан выполнить этот чек-лист **до** того, как объявить задачу завершённой:
+
+1. [ ] Воспроизвести задачу в целевой среде (корень Pixi / `QNCApp/services/go` / `QNCApp/apps/client`).
+2. [ ] Запустить линтинг и тесты соответствующего стека:
+   - Python: `pixi run pytest` (или эквивалент из `pixi.toml` tasks).
+   - Go: `go test ./...`, `go build ./...`, `go vet ./...`, `govulncheck ./...` (если установлен) внутри `QNCApp/services/go`.
+   - Flutter: `fvm dart analyze` и `fvm flutter test` внутри `QNCApp/apps/client`.
+3. [ ] Проверить `git status --short` в корне и в каждом сабмодуле — нет нежелательных изменений.
+4. [ ] Проверить `git submodule status` — указатели актуальны, нет detached/грязных сабмодулей.
+5. [ ] Убедиться, что не введены секреты, `.env`, временные файлы.
+6. [ ] Если затрагивались схемы данных — подтвердить синхронизацию Go ↔ Python ↔ Dart.
+7. [ ] Подготовить описание коммита (`scope: описание`) и **дождаться согласия оператора** перед `git commit`.
+
+Только после пункта 7 агент может сообщить об окончании задачи.
