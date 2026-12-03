@@ -1,4 +1,4 @@
-# Environment & Tooling Rules (QNC Workspace)
+﻿# Environment & Tooling Rules (QNC Workspace)
 
 This workspace operates on **Windows (PowerShell)** and combines three ecosystems: **Python (ML/AI)**, **Go (Core Backend)**, and **Flutter/Dart (Client App)**. Strictly adhere to these execution rules:
 
@@ -38,7 +38,7 @@ This workspace operates on **Windows (PowerShell)** and combines three ecosystem
 ## 4. Terminal & Shell Standards
 
 - Write commands compatible with **Windows PowerShell**. Avoid Unix-only syntax (`rm -rf`, `export VAR=...`, `&&` chaining in older shells); use PowerShell cmdlets or `;` separators instead.
-- Shell-скрипты `.sh` (например, из `QNeuroChains/scripts/`) запускать через Git Bash или WSL, не в PowerShell.
+- Shell-скрипты `.sh` запускать через Git Bash или WSL, не в PowerShell.
 
 ## 5. MLOps / ClearML
 

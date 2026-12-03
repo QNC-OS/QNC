@@ -8,6 +8,6 @@
     	"git.autoRepositoryDetection": true,
     	"git.detectSubmodules": true,
     	"git.detectSubmodulesLimit": 42,
-    	"git.repositoryScanMaxDepth": 6
+		"git.repositoryScanMaxDepth": 6
 	}
 }

@@ -14,5 +14,8 @@ uvicorn = ">=0.54.0,<0.55"
 ipykernel = ">=7.4.0,<8"
 jupyterlab = ">=4.6.6,<5"
 
-[features]
-gpu = []
+[pypi-dependencies]
+httpx = "*"
+apscheduler = ">=3.11.3, <4"
+pytest = ">=9.2.0, <10"
+
