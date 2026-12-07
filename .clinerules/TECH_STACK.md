@@ -1,48 +1,73 @@
 # Technology Stack (QNC)
 
-## Python / Backend (`QNCApp/services/python`)
+## 1. Языки и среды выполнения (весь стек QNC)
+
+- **Python 3.11** — через **Pixi** (`pixi.toml`, `pixi.lock`), единая среда для всего репозитория
+- **Go 1.27+** — Core API (`QNCApp/services/go`)
+- **Dart / Flutter** — клиент (`QNCApp/apps/client`), SDK через FVM
+
+## 2. Python / Backend (`QNCApp/services/python`)
 
 - **FastAPI** — веб-фреймворк для сервисов (включая `scientific_parser`)
 - **uvicorn** — ASGI-сервер
-- **YTsaurus** — хранилище больших датасетов и артефактов ClearML (не заменяет PostgreSQL; используется для хранения данных ClearML)
 - **ClearML** — трекинг ML-экспериментов, версионирование датасетов
-- **VK API** — парсинг постов из групп/страниц ВКонтакте
 
-## Flutter / Client (`QNCApp/apps/client`)
+## 3. Go Core API (`QNCApp/services/go`)
+
+- **Go 1.27** — Core API, роутинг, аутентификация, бизнес-логика, прокси к Python/ClickHouse
+
+## 4. Flutter / Client (`QNCApp/apps/client`)
 
 - [**DivKit**](https://pub.dev/packages/divkit) — декларативное описание UI-экранов
 - [**yx_state**](https://pub.dev/packages/yx_state) — управление состоянием
 - [**yx_scope**](https://pub.dev/packages/yx_scope) — scoping/области видимости
 - [**yx_navigation**](https://pub.dev/packages/yx_navigation) — навигация
 
-## Интеграции
+## 5. Хранение данных и аналитика (весь стек QNC)
+
+- **YTsaurus** — хранение больших датасетов и артефактов ClearML (сырые события парсинга, исторические данные). Не заменяет PostgreSQL.
+- **PostgreSQL** — метаданные ClearML, пользовательские профили, сессии, конфигурации (OLTP, транзакции).
+- **ClickHouse** — columnar OLAP для time-series, агрегации событий VK/Telegram/YouTube, ML-метрик, дашбордов. Встроенное векторное хранилище через тип `Vec()` (similarity search). Используется в `QNCApp/services/go`, `QNCApp/services/python` и связанных сервисах.
+- **Grafana + ClickHouse plugin** — дашборды технических метрик: query latency, insert rate, cache hit ratio, системные метрики ClickHouse. Мониторинг состояния аналитического хранилища и сервисов QNC.
+
+## 6. Интеграции между сервисами
 
 - Flutter → только Go API (не прямо к Python/ML)
 - Go API ↔ Python-воркеры через REST/HTTP или gRPC
+- Go API → ClickHouse (нативный клиент)
+- Python → ClickHouse (нативный драйвер)
+- Grafana ← ClickHouse (плагин источника данных)
 - ClearML сервер — PostgreSQL для метаданных + YTsaurus для датасетов/артефактов
 
-## Социальные сети (парсер + планировщик)
+## 7. Социальные сети — парсинг контента
 
 - VK (первая платформа) — VK API `wall.get`, `groups.getById` и т.д.
-- Telegram (планируется) — Bot API / Telethon / Pyrogram
+- Telegram (планируется, парсинг) — **Telethon** (парсинг публичных каналов и чатов от имени пользователя)
+- YouTube (планируется) — YouTube Data API v3
 
-### Линтеры и проверка кода (Python)
+## 8. Боты Telegram — управление собственными ботами
+
+- **aiogram 3.x** — работа с собственными ботами Telegram (команды, уведомления, вебхуки/пуллинг). Интегрируется с FastAPI через `asyncio`. Не используется для парсинга публичных каналов (для этого — Telethon, см. раздел 7).
+
+## 9. Линтеры и статический анализ
+
+### Python
 
 - **ruff** — линтинг и форматирование Python (`pixi run ruff check .`, `pixi run ruff format`)
 - **pyright** — статическая проверка типов от Microsoft (альтернатива mypy, лучшая интеграция с VS Code)
 - **mypy** — статическая проверка типов (опционально, для Pydantic моделей)
 - **pytest** — unit-тесты (`pixi run pytest`)
 
-### Линтеры и проверка кода (Markdown)
+### Markdown
 
 - **markdownlint** (DavidAnson.vscode-markdownlint) — линтинг `.md` файлов, включая `.clinerules/*.md`
 
-### Линтеры и проверка кода (Flutter/Dart)
+### Flutter/Dart
 
 - **flutter_lints** — официальные линты Flutter (`fvm dart analyze`)
 - **flutter_test** — unit-тесты (`fvm flutter test`)
 
-### Линтеры и проверка кода (Go)
+### Go
 
 - **go vet** — статический анализ Go (`go vet ./...`)
 - **govulncheck** — проверка уязвимостей зависимостей (`govulncheck ./...`)

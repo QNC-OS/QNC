@@ -1,6 +1,6 @@
 # INITIAL: QNC & Neuroscience VC
 
-![INIT.JPG](./INIT.JPG)
+![INIT.JPG](IMG/INIT.JPG)
 
 Меня давно волнуют вопросы **вычисляемости** и **вычислимости** сознания *(преимущественно человеческого)*.
 
@@ -8,7 +8,8 @@
 
 - - -
 
-Для поиска ответов на эти и смежные им вопросы я создал **[QNC & Neuroscience VC](https://github.com/QNC-OS)** `>` [README](./README.MD).
+Для поиска ответов на эти и смежные им вопросы я создал **[QNC & Neuroscience VC](https://github.com/QNC-OS)** `>` [README](../README.MD).
 
+- [YT](https://www.youtube.com/@vendogor)
 - [VK](https://vk.ru/qnc_os)
 - [TG](https://t.me/qnc_os)

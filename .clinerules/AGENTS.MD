@@ -209,7 +209,7 @@
    - Python: `pixi run pytest` (или эквивалент из `pixi.toml` tasks).
    - Go: `go test ./...`, `go build ./...`, `go vet ./...`, `govulncheck ./...` (если установлен) внутри `QNCApp/services/go`.
    - Flutter: `fvm dart analyze` и `fvm flutter test` внутри `QNCApp/apps/client`.
-3. [ ] Проверить `git status --short` в корне и в каждом сабмодуле — нет нежелательных изменений.
+3. [ ] Проверить `git status --short` в корне и в каждом сабмодуле — нет нежелательных изменений (с проверкой содержимого файлов внутри сабмодулей через `git diff --name-only`).
 4. [ ] Проверить `git submodule status` — указатели актуальны, нет detached/грязных сабмодулей.
 5. [ ] Убедиться, что не введены секреты, `.env`, временные файлы.
 6. [ ] Если затрагивались схемы данных — подтвердить синхронизацию Go ↔ Python ↔ Dart.
