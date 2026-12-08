@@ -6,7 +6,8 @@ platforms = ['win-64']
 version = "0.1.0"
 
 [tasks]
-
+start-parser = "cd QNCApp/services/python; uvicorn scientific_parser.main:app --reload --host 0.0.0.0 --port 8000"
+test-parser = "cd QNCApp/services/python; pytest scientific_parser/"
 [dependencies]
 python = "3.11.*"
 fastapi = ">=0.165.0,<0.166"
