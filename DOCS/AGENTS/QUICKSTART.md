@@ -1,0 +1,194 @@
+# QNC — Быстрый старт (QUICKSTART)
+
+Это руководство поможет развернуть репозиторий QNC с нуля и запустить все три стека:
+Python (Pixi), Go Core API и Flutter-клиент.
+
+## 1. Обзор архитектуры
+
+```
+Flutter-клиент (QNCApp/apps/client)
+        │ HTTP/REST
+        ▼
+Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRPC)
+        │
+        ▼
+    ClickHouse / PostgreSQL / YTsaurus
+```
+
+| Стек | Путь | Технологии | Роль |
+|------|------|------------|------|
+| Python / ML | `QNCApp/services/python/scientific_parser` | FastAPI, uvicorn, httpx, APScheduler, ClearML | Парсинг VK, автопланирование, диспатч |
+| Go Core API | `QNCApp/services/go` | Go 1.27+ | Роутинг, аутентификация, прокси к Python/ClickHouse |
+| Flutter-клиент | `QNCApp/apps/client` | Flutter, DivKit, yx_state, yx_scope, yx_navigation | UI, только через Go API |
+
+## 2. Предварительные требования
+
+Установите перед началом:
+
+- **Git** с поддержкой `submodule`
+- **Pixi** — единое Python-окружение (https://pixi.sh)
+- **Go 1.27+** — системный компилятор
+- **Flutter SDK через FVM** — версия зафиксирована в `.fvmrc`
+- **Docker** (опционально, для локального ClickHouse/PostgreSQL)
+
+## 3. Клонирование репозитория с подмодулями
+
+```powershell
+# Клонировать рекурсивно (включая все подмодули)
+git clone --recurse-submodules https://github.com/QNC-OS/QNC.git
+cd QNC
+
+# Если уже клонировали без --recurse-submodules:
+git submodule update --init --recursive
+
+# Проверить статус подмодулей (все должны быть на ветке dev)
+git submodule status
+```
+
+Ожидаемый вывод `git submodule status` — все подмодули на ветке `dev`, без detached HEAD.
+
+## 4. Python стек (Pixi)
+
+Все команды Python выполняются **только** через `pixi run` из корня репозитория `C:\_\QNC`.
+
+### 4.1 Установка окружения
+
+```powershell
+pixi install
+```
+
+### 4.2 Переменные окружения
+
+```powershell
+# Скопировать шаблон
+Copy-Item .env.example .env
+
+# Отредактировать .env, заполнив VK_ACCESS_TOKEN и прочие значения
+```
+
+Обязательные переменные (без них парсер VK не будет работать):
+- `VK_ACCESS_TOKEN` — токен доступа к VK API
+
+Опциональные (ClearML):
+- `CLEARML_ENABLED=true` и пары `CLEARML_API_HOST` / `CLEARML_API_ACCESS_KEY` / `CLEARML_API_SECRET_KEY`
+
+### 4.3 Запуск тестов
+
+```powershell
+pixi run pytest
+```
+
+Ожидается: все тесты в `QNCApp/services/python/scientific_parser/tests/` проходят.
+
+### 4.4 Запуск FastAPI-сервера
+
+```powershell
+pixi run uvicorn scientific_parser.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Проверка: `http://localhost:8000/health` должен вернуть `{"status":"ok"}`.
+
+## 5. Go Core API
+
+Рабочая директория: `QNCApp/services/go` (где лежит `go.mod`).
+
+```powershell
+cd QNCApp/services/go
+go mod tidy
+go build ./...
+go run .
+```
+
+Ожидаемый вывод: `QNCApp Go Core API is ready`.
+
+> **Важно:** на текущий момент `main.go` является заглушкой. Реализация эндпоинтов и прокси к Python запланирована в дорожной карте (см. `DOCS/AGENTS/DEV_ROADMAP.md`).
+
+### Проверка статического анализа
+
+```powershell
+go vet ./...
+```
+
+Если установлен `govulncheck`:
+```powershell
+govulncheck ./...
+```
+
+## 6. Flutter-клиент
+
+Рабочая директория: `QNCApp/apps/client`. Все команды через `fvm`.
+
+```powershell
+cd QNCApp/apps/client
+fvm flutter pub get
+fvm dart analyze
+fvm flutter test
+fvm flutter run -d edge
+```
+
+> **Важно:** Flutter-клиент на текущий момент — шаблонный counter-приложение. Интеграция с Go API запланирована в дорожной карте (см. `DOCS/AGENTS/DEV_ROADMAP.md`).
+
+## 7. Проверка сквозного взаимодействия (планируется)
+
+На текущий момент полное взаимодействие Flutter → Go API → Python не реализовано. После реализации задач из `DOCS/AGENTS/DEV_ROADMAP.md` можно будет проверить:
+
+1. Запустить Python FastAPI на порту 8000.
+2. Запустить Go Core API (прокси на Python).
+3. Запустить Flutter-клиент и выполнить запрос `GET /health` через Go API.
+
+## 8. Линтинг и статический анализ
+
+| Стек | Команда | Где выполнять |
+|------|---------|---------------|
+| Python (ruff) | `pixi run ruff check .` | корень репозитория |
+| Python (ruff format) | `pixi run ruff format --check` | корень репозитория |
+| Go (vet) | `go vet ./...` | `QNCApp/services/go` |
+| Go (vulncheck) | `govulncheck ./...` | `QNCApp/services/go` |
+| Flutter (analyze) | `fvm dart analyze` | `QNCApp/apps/client` |
+| Python (pytest) | `pixi run pytest` | корень репозитория |
+
+## 9. Структура репозитория
+
+```
+C:\_\QNC\
+├── .env.example          # Шаблон переменных окружения
+├── pixi.toml             # Pixi зависимости Python
+├── pixi.lock             # Замкнутые версии Python-пакетов
+├── DOCS/AGENTS/          # Техническая документация (QUICKSTART, ARCHITECTURE, TASKS, DEV_ROADMAP)
+├── README.md             # Теоретическое описание проекта (не техническое)
+├── .clinerules/          # Правила разработки (AGENTS.md, Environment.md, TECH_STACK.md)
+├── .vscode/              # Настройки VS Code
+├── DOCS/                 # Дополнительная документация (IMG/)
+├── examples/             # Примеры (заглушки)
+├── PATENTS/              # Патентная документация
+├── tools/                # Вспомогательные инструменты
+├── .pytest_cache/        # Кэш pytest (не коммитится)
+├── AudioDRT/             # Сабмодуль: аудиодиффузия / CLAP / CLIP / MusicGen
+├── auto-farm/            # Сабмодуль
+├── Neuroscience_VC/      # Сабмодуль
+├── QNCApp/               # Сабмодуль: основная прикладная часть
+│   ├── apps/client/      # Flutter-клиент
+│   ├── docs/             # DESIGN/, notes/
+│   ├── services/
+│   │   ├── go/           # Go Core API (main.go, go.mod)
+│   │   ├── modules/      # (пусто / в разработке)
+│   │   └── python/
+│   │       └── scientific_parser/  # FastAPI-сервис парсинга VK
+│   └── README.MD         # Заглушка
+├── QNCognitome/          # Сабмодуль
+├── QNeuroChains/         # Сабмодуль (вложенный подмодуль QNChainRL)
+├── QNeuroCompass/        # Сабмодуль (вложенный clinicalcompass2026_Resonance)
+└── .gitmodules           # Описание всех сабмодулей
+```
+
+## 10. Troubleshooting
+
+| Проблема | Решение |
+|----------|---------|
+| `pixi` не найден | Установите Pixi: https://pixi.sh, затем перезапустите терминал |
+| `go` не найден | Установите Go 1.27+ и добавьте в PATH |
+| `fvm` не найден | Установите FVM: по [ссылке](https://github.com/btwld/fvm/releases) или через `dart pub global activate fvm`, добавьте в PATH |
+| Тесты не импортируют `scientific_parser` | Убедитесь, что запускаете из корня репозитория через `pixi run pytest` |
+| VK API возвращает ошибку авторизации | Проверьте `VK_ACCESS_TOKEN` в `.env` |
+| Flutter не видит SDK | Убедитесь, что `.fvmrc` существует и путь к SDK указан в `.vscode/settings.json` |
+| Подмодули в detached HEAD | Выполните `git submodule update --init --recursive` |
