@@ -28,6 +28,7 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 
 - **Flutter → Go API**: только HTTP/REST. Прямое подключение к Python запрещено.
 - **Go API ↔ Python**: REST/HTTP (основной канал), gRPC — опционально, требует явного одобрения оператора и формализованного контракта.
+  - Go API проксирует запрос на парсинг: `POST /api/v1/proxy/parse` → `POST http://python:8000/parse`
 - **Go API → ClickHouse**: нативный клиент.
 - **Python → ClickHouse**: нативный драйвер.
 - Версионирование API: `/api/v1`, при breaking change — `/api/v2`.
