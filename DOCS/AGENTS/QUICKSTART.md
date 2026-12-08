@@ -126,7 +126,7 @@ fvm flutter test
 fvm flutter run -d edge
 ```
 
-> **Важно:** Flutter-клиент на текущий момент — шаблонный counter-приложение. Интеграция с Go API запланирована в дорожной карте (см. `DOCS/AGENTS/DEV_ROADMAP.md`).
+> **Важно:** Flutter-клиент интегрирован с Go API через сервис `ApiService` (`lib/services/api_service.dart`). Страница `HealthCheckPage` вызывает `GET /health` на `http://localhost:8080/health`. Для проверки соединения запустите Go Core API, затем Flutter-клиент и нажмите кнопку "Проверить соединение".
 
 ## 7. Проверка сквозного взаимодействия (планируется)
 

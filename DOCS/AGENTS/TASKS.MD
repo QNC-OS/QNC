@@ -29,9 +29,9 @@
 
 ## 4. Flutter-клиент (Приоритет Medium)
 
-- [ ] **Добавить базовый HTTP-клиент** для общения с Go API
-- [ ] **Реализовать `GET /health` через Go API** из Flutter
-- [ ] **fvm dart analyze проходит без ошибок**
+- [x] **Добавить базовый HTTP-клиент** для общения с Go API (`lib/services/api_service.dart`)
+- [x] **Реализовать `GET /health` через Go API** из Flutter (`HealthCheckPage`)
+- [x] **fvm dart analyze проходит без ошибок**
 
 ## 5. Интеграция Go ↔ Python (Приоритет High)
 
