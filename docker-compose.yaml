@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: qnc-postgres
+    environment:
+      POSTGRES_DB: qnc_db
+      POSTGRES_USER: qnc_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qnc_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qnc_user -d qnc_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - qnc_network
+    restart: unless-stopped
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: qnc-clickhouse
+    environment:
+      CLICKHOUSE_DB: qnc_analytics
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+      - "8443:8443"
+    volumes:
+      - ch_data:/var/lib/clickhouse
+      - ch_logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD", "curl", "-s", "http://localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - qnc_network
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+  redis:
+    image: redis:7-alpine
+    container_name: qnc-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - qnc_network
+    restart: unless-stopped
+
+networks:
+  qnc_network:
+    driver: bridge
+
+volumes:
+  pg_data:
+  ch_data:
+  redis_data:

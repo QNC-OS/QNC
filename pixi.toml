@@ -15,8 +15,22 @@ uvicorn = ">=0.54.0,<0.55"
 ipykernel = ">=7.4.0,<8"
 jupyterlab = ">=4.6.6,<5"
 
+
+[docker-up]
+command = "docker compose up -d"
+
+[docker-down]
+command = "docker compose down"
+
+[docker-logs]
+command = "docker compose logs -f"
+
+[docker-stop]
+command = "docker compose stop"
+
 [pypi-dependencies]
 httpx = "*"
 apscheduler = ">=3.11.3, <4"
 pytest = ">=9.2.0, <10"
+ruff = ">=0.17.6, <0.18"
 
