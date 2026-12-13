@@ -8,6 +8,11 @@ version = "0.1.0"
 [tasks]
 start-parser = "cd QNCApp/services/python; uvicorn scientific_parser.main:app --reload --host 0.0.0.0 --port 8000"
 test-parser = "cd QNCApp/services/python; pytest scientific_parser/"
+docker-up = "docker compose up -d"
+docker-down = "docker compose down"
+docker-logs = "docker compose logs -f"
+docker-stop = "docker compose stop"
+
 [dependencies]
 python = "3.11.*"
 fastapi = ">=0.165.0,<0.166"
@@ -15,22 +20,11 @@ uvicorn = ">=0.54.0,<0.55"
 ipykernel = ">=7.4.0,<8"
 jupyterlab = ">=4.6.6,<5"
 
-
-[docker-up]
-command = "docker compose up -d"
-
-[docker-down]
-command = "docker compose down"
-
-[docker-logs]
-command = "docker compose logs -f"
-
-[docker-stop]
-command = "docker compose stop"
-
 [pypi-dependencies]
 httpx = "*"
 apscheduler = ">=3.11.3, <4"
 pytest = ">=9.2.0, <10"
 ruff = ">=0.17.6, <0.18"
-
+sqlalchemy = ">=2.0.0, <2.1"
+alembic = ">=1.13.0, <2.0"
+asyncpg = ">=0.29.0, <0.30"
