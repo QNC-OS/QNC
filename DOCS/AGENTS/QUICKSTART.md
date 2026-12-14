@@ -78,6 +78,12 @@ Copy-Item .env.example .env
 pixi run pytest
 ```
 
+Property-based тесты (Hypothesis) собираются как обычные pytest-тесты и запускаются той же командой. При необходимости запустить только их:
+
+```powershell
+pixi run pytest -k hypothesis
+```
+
 Ожидается: все тесты в `QNCApp/services/python/scientific_parser/tests/` проходят.
 
 ### 4.4 Запуск FastAPI-сервера

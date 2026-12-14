@@ -57,6 +57,7 @@
 - **pyright** — статическая проверка типов от Microsoft (альтернатива mypy, лучшая интеграция с VS Code)
 - **mypy** — статическая проверка типов (опционально, для Pydantic моделей)
 - **pytest** — unit-тесты (`pixi run pytest`)
+- **hypothesis** — property-based тестирование (инварианты на генеративных входах, дополняет `pytest`)
 
 ### Markdown
 

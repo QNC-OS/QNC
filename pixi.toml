@@ -19,6 +19,7 @@ fastapi = ">=0.165.0,<0.166"
 uvicorn = ">=0.54.0,<0.55"
 ipykernel = ">=7.4.0,<8"
 jupyterlab = ">=4.6.6,<5"
+hypothesis = ">=6.173.2,<7"
 
 [pypi-dependencies]
 httpx = "*"
