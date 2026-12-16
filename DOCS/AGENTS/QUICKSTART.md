@@ -69,6 +69,12 @@ Copy-Item .env.example .env
 Обязательные переменные (без них парсер VK не будет работать):
 - `VK_ACCESS_TOKEN` — токен доступа к VK API
 
+Опциональные (Telegram/YouTube парсеры, добавляются при реализации):
+- `TELEGRAM_API_ID` — API ID для Telethon
+- `TELEGRAM_API_HASH` — API Hash для Telethon
+- `TELEGRAM_PHONE` — телефон для сессии Telethon
+- `YOUTUBE_API_KEY` — ключ YouTube Data API v3 (бесплатная квота)
+
 Опциональные (ClearML):
 - `CLEARML_ENABLED=true` и пары `CLEARML_API_HOST` / `CLEARML_API_ACCESS_KEY` / `CLEARML_API_SECRET_KEY`
 
@@ -142,7 +148,36 @@ fvm flutter run -d edge
 2. Запустить Go Core API (прокси на Python).
 3. Запустить Flutter-клиент и выполнить запрос `GET /health` через Go API.
 
-## 8. Линтинг и статический анализ
+## 8. Docker-инфраструктура (опционально, для локальной разработки)
+
+Запуск PostgreSQL, ClickHouse и MinIO (S3-совместимое хранилище для медиа):
+
+```powershell
+docker compose up -d
+```
+
+### Подключение DBeaver к локальной PostgreSQL
+
+1. Установите DBeaver Community Edition.
+2. Создайте новое соединение: **PostgreSQL**.
+3. Параметры подключения:
+   - **Host:** `localhost`
+   - **Port:** `5432`
+   - **Database:** `qnc` (или значение из `docker-compose.yaml`)
+   - **Username:** `qnc_user` (или значение из `.env`)
+   - **Password:** значение из `.env`
+4. Нажмите **Test Connection**, затем **Finish**.
+5. В браузере баз данных появится схема `py_schema` с таблицами: `platforms`, `sources`, `parse_jobs`, `posts_meta`, `media_assets`.
+
+### Остановка инфраструктуры
+
+```powershell
+docker compose down
+```
+
+---
+
+## 9. Линтинг и статический анализ
 
 | Стек | Команда | Где выполнять |
 |------|---------|---------------|
