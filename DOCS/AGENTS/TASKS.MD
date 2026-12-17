@@ -72,7 +72,7 @@
 - [ ] **VK парсер** — добавить поля `copy_history`, `geo`, `signer_id`, `from_id`, `contacts` (хранение по решению оператора без PII-маскирования)
 - [ ] **Telegram коннектор** — `TelegramParser(BaseParser)` через Telethon; поля `from_id`, `fwd_from`, `admins` (требует `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `TELEGRAM_PHONE` из `.env`)
 - [x] **YouTube коннектор** — `YouTubeParser` через `yt-dlp` (бесплатно, без YouTube Data API v3 и квоты); поле `recordingDetails.location` недоступно через yt-dlp, извлекается из медиа-метаданных
-- [ ] **Фабрика коннекторов** — `ParserFactory` выбирает парсер по платформе; `main.py` использует фабрику
+- [x] **Фабрика коннекторов** — `ParserFactory` в `factory.py`; `main.py` использует `factory.get("vk")`; регистрация новых парсеров через `factory.register(platform, parser)`
 - [ ] **Маскирование PII / аудит доступа** — функция контроля доступа к полям `from_id`, `signer_id`, `contacts`, `admins`, `geo` (по решению оператора хранятся открыто с аудитом)
 
 ## 10. Безопасность и криптография (Приоритет High)
