@@ -70,8 +70,8 @@
 - [x] **Alembic-миграции** — базовая миграция `001_initial.py` создана (таблицы `sources`, `parse_jobs`, `schedules`, `posts_meta` в `py_schema`). Таблицы `platforms`, `media_assets`, расширенные поля `posts_meta`, временные метки `deleted_at`/`archived_at` на всех таблицах — запланированы на futuro.
 - [ ] **Объектное хранилище (S3-compatible)** — таблица `media_assets`, загрузка/дедупликация по `sha3_512_hash`. MinIO не требуется проекту — объектное хранилище отложено до явной необходимости.
 - [ ] **VK парсер** — добавить поля `copy_history`, `geo`, `signer_id`, `from_id`, `contacts` (хранение по решению оператора без PII-маскирования)
-- [ ] **Telegram коннектор** — `TelegramParser(BaseParser)` через Telethon; поля `from_id`, `fwd_from`, `admins`
-- [ ] **YouTube коннектор** — `YouTubeParser` через Data API v3; поле `recordingDetails.location`; мониторинг бесплатной квоты
+- [ ] **Telegram коннектор** — `TelegramParser(BaseParser)` через Telethon; поля `from_id`, `fwd_from`, `admins` (требует `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `TELEGRAM_PHONE` из `.env`)
+- [x] **YouTube коннектор** — `YouTubeParser` через `yt-dlp` (бесплатно, без YouTube Data API v3 и квоты); поле `recordingDetails.location` недоступно через yt-dlp, извлекается из медиа-метаданных
 - [ ] **Фабрика коннекторов** — `ParserFactory` выбирает парсер по платформе; `main.py` использует фабрику
 - [ ] **Маскирование PII / аудит доступа** — функция контроля доступа к полям `from_id`, `signer_id`, `contacts`, `admins`, `geo` (по решению оператора хранятся открыто с аудитом)
 
@@ -84,8 +84,6 @@
 - [ ] **Message Broker** — Redis/RabbitMQ на Этапе 4 (требует согласия оператора по правилам docker-compose)
 - [ ] **WebSocket** — только после отдельного одобрения оператора (AGENTS.MD запрещает без согласия)
 - [ ] **Соответствие 152-ФЗ / GDPR / HIPAA** — оценка юристом / ДПО до внедрения в продакшене
-
-## Определение готовности (Definition of Done) для каждой задачи
 
 ## Определение готовности (Definition of Done) для каждой задачи
 
