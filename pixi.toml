@@ -14,7 +14,7 @@ docker-logs = "docker compose logs -f"
 docker-stop = "docker compose stop"
 
 [dependencies]
-python = ">=3.11"
+python = ">=3.11,<3.12"
 fastapi = ">=0.168.1,<0.169"
 uvicorn = ">=0.58.0,<0.59"
 ipykernel = ">=7.4.0,<8"
@@ -22,6 +22,7 @@ jupyterlab = ">=4.7.0,<5"
 hypothesis = ">=6.176.1,<7"
 rdkit = ">=2026.9.3,<2027"
 ffmpeg = ">=7.0,<8"
+yt-dlp = ">=2026.12.12,<2027"
 
 [pypi-dependencies]
 httpx = "*"
@@ -32,3 +33,4 @@ sqlalchemy = ">=2.1.10, <3"
 alembic = ">=1.20.1, <2"
 asyncpg = ">=0.32.0, <0.33"
 yt-dlp = "*"
+faster-whisper = "*"
