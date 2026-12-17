@@ -53,9 +53,7 @@ git submodule status
 
 ### 4.1 Установка окружения
 
-```powershell
-pixi install
-```
+Зависимости устанавливаются автоматически при первом запуске через `pixi run`. Нет необходимости в отдельной команде установки.
 
 ### 4.2 Переменные окружения
 
@@ -73,7 +71,6 @@ Copy-Item .env.example .env
 - `TELEGRAM_API_ID` — API ID для Telethon
 - `TELEGRAM_API_HASH` — API Hash для Telethon
 - `TELEGRAM_PHONE` — телефон для сессии Telethon
-- `YOUTUBE_API_KEY` — ключ YouTube Data API v3 (бесплатная квота)
 
 Опциональные (ClearML):
 - `CLEARML_ENABLED=true` и пары `CLEARML_API_HOST` / `CLEARML_API_ACCESS_KEY` / `CLEARML_API_SECRET_KEY`
@@ -138,7 +135,7 @@ fvm flutter test
 fvm flutter run -d edge
 ```
 
-> **Важно:** Flutter-клиент интегрирован с Go API через сервис `ApiService` (`lib/services/api_service.dart`). Страница `HealthCheckPage` вызывает `GET /health` на `http://localhost:8080/health`. Для проверки соединения запустите Go Core API, затем Flutter-клиент и нажмите кнопку "Проверить соединение".
+> **Важно:** Flutter-клиент интегрирован с Go API через сервис `ApiService` (`lib/services/api_service.dart`). Страница `HealthCheckScreen` вызывает `GET /health` на `http://localhost:8080/health`. Для проверки соединения запустите Go Core API, затем Flutter-клиент и нажмите кнопку "Проверить соединение".
 
 ## 7. Проверка сквозного взаимодействия (планируется)
 

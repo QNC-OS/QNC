@@ -28,7 +28,7 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 
 - **Flutter → Go API**: только HTTP/REST. Прямое подключение к Python запрещено.
 - **Go API ↔ Python**: REST/HTTP (основной канал), gRPC — опционально, требует явного одобрения оператора и формализованного контракта.
-  - Go API проксирует запрос на парсинг: `POST /api/v1/proxy/parse` → `POST http://python:8000/parse`
+  - Go API проксирует запрос на парсинг: `POST /api/v1/proxy/parse` → `POST http://localhost:8000/parse`
 - **Go API → ClickHouse**: нативный клиент.
 - **Python → ClickHouse**: нативный драйвер.
 - Версионирование API: `/api/v1`, при breaking change — `/api/v2`.
@@ -77,8 +77,6 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 
 ```mermaid
 erDiagram
-    go_schema.users ||--o{ py_schema.sources : "владелец"
-    go_schema.users ||--o{ py_schema.parse_jobs : "владелец"
     py_schema.platforms ||--o{ py_schema.sources : "размещает"
     py_schema.sources ||--o{ py_schema.parse_jobs : "порождает"
     py_schema.parse_jobs ||--o{ py_schema.posts_meta : "продуцирует"
@@ -122,10 +120,8 @@ erDiagram
 
     py_schema.parse_jobs {
         UUID id PK
-        UUID user_id
         UUID source_id
-        SMALLINT platform_id
-        TEXT status CHECK (status IN ('new','running','completed','failed','orphaned'))
+        TEXT status CHECK (status IN ('pending','running','completed','failed','orphaned'))
         INTEGER posts_count DEFAULT 0
         TEXT error_message
         TIMESTAMPTZ created_at
@@ -253,26 +249,21 @@ CREATE TABLE py_schema.platforms (
 
 CREATE TABLE py_schema.sources (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL,
-    platform_id SMALLINT NOT NULL REFERENCES py_schema.platforms(id),
-    source_id TEXT NOT NULL,
-    source_name TEXT,
-    raw_source_info JSONB DEFAULT '{}',
+    name TEXT NOT NULL,
+    source_type TEXT NOT NULL,
+    domain TEXT,
+    raw_data JSONB DEFAULT '{}',
     is_public BOOLEAN DEFAULT TRUE,
-    last_parsed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ,
     deleted_at TIMESTAMPTZ,
-    archived_at TIMESTAMPTZ,
-    UNIQUE (platform_id, source_id)
+    archived_at TIMESTAMPTZ
 );
 
 CREATE TABLE py_schema.parse_jobs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL,
-    source_id UUID NOT NULL REFERENCES py_schema.sources(id),
-    platform_id SMALLINT NOT NULL REFERENCES py_schema.platforms(id),
-    status TEXT NOT NULL CHECK (status IN ('new','running','completed','failed','orphaned')),
+    source_id UUID NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending','running','completed','failed','orphaned')),
     posts_count INTEGER DEFAULT 0,
     error_message TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -283,35 +274,16 @@ CREATE TABLE py_schema.parse_jobs (
 
 CREATE TABLE py_schema.posts_meta (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    job_id UUID NOT NULL REFERENCES py_schema.parse_jobs(id),
-    source_id UUID NOT NULL REFERENCES py_schema.sources(id),
-    platform TEXT NOT NULL,
-    external_post_id TEXT NOT NULL,
-    author_external_id TEXT,
-    signer_id TEXT,
-    text TEXT NOT NULL,
-    published_at TIMESTAMPTZ NOT NULL,
-    url TEXT NOT NULL,
-    likes_count INTEGER DEFAULT 0,
-    views_count INTEGER DEFAULT 0,
-    reposts_count INTEGER DEFAULT 0,
-    comments_count INTEGER DEFAULT 0,
+    source_id UUID NOT NULL,
+    post_id TEXT NOT NULL,
+    text TEXT,
+    published_at TIMESTAMPTZ,
+    url TEXT,
     attachments JSONB DEFAULT '[]',
-    copy_history JSONB,
-    geo JSONB,
-    is_pinned BOOLEAN DEFAULT FALSE,
-    is_ad BOOLEAN DEFAULT FALSE,
-    post_type TEXT,
-    fwd_from JSONB,
-    admins JSONB,
-    contacts JSONB,
-    recording_location JSONB,
     raw_data JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ,
     deleted_at TIMESTAMPTZ,
-    archived_at TIMESTAMPTZ,
-    UNIQUE (source_id, external_post_id)
+    archived_at TIMESTAMPTZ
 );
 
 CREATE TABLE py_schema.media_assets (
@@ -338,7 +310,7 @@ CREATE TABLE py_schema.media_assets (
 
 | Инвариант | Где проверяется | Описание |
 |-----------|----------------|----------|
-| Статус `parse_job` ∈ {new, running, completed, failed, orphaned} | Python (Pydantic + hypothesis) | Любой статус вне этого множества — недопустимо |
+| Статус `parse_job` ∈ {pending, running, completed, failed, orphaned} | Python (Pydantic + hypothesis) | Любой статус вне этого множества — недопустимо |
 | `user_id` в `py_schema.parse_jobs` валиден через `GET /api/v1/users/{user_id}` | Go API → Python | Нет задач без существующего пользователя |
 | При `deleted_at` пользователя в `go_schema.users` все его `parse_jobs` помечены `orphaned` | Python | Нет активных задач у удалённого пользователя |
 | `created_at ≤ updated_at ≤ deleted_at ≤ archived_at` | PostgreSQL + приложение | Хронологическая целостность временных меток |
@@ -413,7 +385,7 @@ flowchart TB
 | Стек | Инструмент | Где хранятся | Команда применения |
 |------|-----------|--------------|-------------------|
 | Go | `golang-migrate/migrate` | `QNCApp/services/go/migrations/` | `migrate -path ... -database ... up` |
-| Python | Alembic | `QNCApp/services/python/scientific_parser/migrations/` | `pixi run alembic upgrade head` |
+| Python | Alembic | `QNCApp/services/python/scientific_parser/db/migrations/versions/` | `pixi run alembic upgrade head` |
 
 Выбран `golang-migrate/migrate` для Go: чистый Go, поддержка PostgreSQL «из коробки», CLI для up/down, возможность встроить как библиотеку для авто-применения при старте.
 

@@ -43,7 +43,7 @@
 
 - VK (первая платформа) — VK API `wall.get`, `groups.getById` и т.д.
 - Telegram (планируется, парсинг) — **Telethon** (парсинг публичных каналов и чатов от имени пользователя)
-- YouTube (планируется) — YouTube Data API v3
+- YouTube (планируется) — **yt-dlp** (бесплатно, без YouTube Data API v3 и квоты)
 
 ## 8. Боты Telegram — управление собственными ботами
 
