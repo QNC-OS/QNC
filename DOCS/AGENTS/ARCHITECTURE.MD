@@ -193,3 +193,17 @@ erDiagram
 | Python | Alembic | `QNCApp/services/python/scientific_parser/db/migrations/versions/` | `pixi run alembic upgrade head` |
 
 Выбран `golang-migrate/migrate` для Go: чистый Go, поддержка PostgreSQL «из коробки», CLI для up/down, возможность встроить как библиотеку для авто-применения при старте.
+
+## 8. Модуль энтальпийных дескрипторов (ΔH_bind)
+
+Расположение: `QNeuroChains/interactomics/molecular/binding/enthalpy/` (сабмодуль QNeuroChains).
+Язык: Python 3.11 + RDKit, CPU-only.
+
+Компоненты:
+- `descriptors.py` — физико-химические дескрипторы (десольватация, водородные связи, MMFF94 термы: vdW, электростатика, скручивание)
+- `conformer.py` — генерация 3D-конформеров (ETKDGv3, MMFF94 минимизация, кэширование по хешу SMILES)
+- `scorer.py` — интеграционный энтальпийный скор (геометрическое среднее, REINVENT4-подобное преобразование)
+- `cache.py` — in-memory кэширование дескрипторов и скоров по хешу SMILES
+- `tests/test_enthalpy.py` — property-based тесты (Hypothesis, 9 тестов)
+
+Статус: реализован, требует интеграции в парсинг pipeline и Go API.
