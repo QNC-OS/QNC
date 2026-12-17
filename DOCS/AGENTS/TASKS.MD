@@ -79,7 +79,7 @@
 
 - [ ] **Криптографический стек** — SHA3-512, ML-KEM-768, Ed25519+ML-DSA, AES-256-GCM (фиксировано в ARCHITECTURE.MD, требует согласия оператора)
 - [ ] **Управление ключами** — хранение приватных ключей зашифрованными, ротация, аудит операций с ключами
-- [ ] **Standard временных меток** — `created_at`, `updated_at`, `deleted_at`, `archived_at` на всех таблицах (фиксировано в ARCHITECTURE.MD)
+- [x] **Standard временных меток** — `created_at`, `updated_at`, `deleted_at`, `archived_at` на всех таблицах (фиксировано в ARCHITECTURE.MD, реализовано в `db/models.py`)
 - [ ] **Outbox pattern** — таблица `go_schema.outbox`, генерация событий при смене статуса `parse_job`
 - [ ] **Message Broker** — Redis/RabbitMQ на Этапе 4 (требует согласия оператора по правилам docker-compose)
 - [ ] **WebSocket** — только после отдельного одобрения оператора (AGENTS.MD запрещает без согласия)
