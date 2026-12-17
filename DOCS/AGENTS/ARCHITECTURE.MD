@@ -63,8 +63,8 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 
 | Схема | Владелец | Таблицы | Инструмент миграций |
 | ----- | -------- | ------- | ------------------- |
-| `go_schema` | Go Core API | `users`, `sessions`, `api_keys`, `configs`, `outbox` | `golang-migrate/migrate` |
-| `py_schema` | Python-сервис | `platforms`, `sources`, `parse_jobs`, `posts_meta`, `media_assets`, `schedules` | Alembic |
+| `go_schema` | Go Core API | `users` | `golang-migrate/migrate` |
+| `py_schema` | Python-сервис | `sources`, `parse_jobs`, `posts_meta`, `schedules`, `video_transcripts`, `knowledge_base` | Alembic |
 
 ### Правила работы со схемами
 
