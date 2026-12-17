@@ -113,7 +113,7 @@ go run .
 
 Ожидаемый вывод: `QNCApp Go Core API is ready`.
 
-> **Важно:** на текущий момент `main.go` является заглушкой. Реализация эндпоинтов и прокси к Python запланирована в дорожной карте (см. `DOCS/AGENTS/DEV_ROADMAP.md`).
+> **Важно:** в `main.go` реализованы эндпоинты `GET /health`, `GET /api/v1/users/{id}`, `GET /api/v1/users`, `POST /api/v1/proxy/parse` (прокси к Python-воркеру на `http://localhost:8000/parse`).
 
 ### Проверка статического анализа
 
@@ -150,7 +150,7 @@ fvm flutter run -d edge
 
 ## 8. Docker-инфраструктура (опционально, для локальной разработки)
 
-Запуск PostgreSQL, ClickHouse и MinIO (S3-совместимое хранилище для медиа):
+Запуск PostgreSQL и ClickHouse:
 
 ```powershell
 docker compose up -d
@@ -167,7 +167,7 @@ docker compose up -d
    - **Username:** `qnc_user` (или значение из `.env`)
    - **Password:** значение из `.env`
 4. Нажмите **Test Connection**, затем **Finish**.
-5. В браузере баз данных появится схема `py_schema` с таблицами: `platforms`, `sources`, `parse_jobs`, `posts_meta`, `media_assets`.
+5. В браузере баз данных появится схема `py_schema` с таблицами: `sources`, `parse_jobs`, `posts_meta`, `schedules`.
 
 ### Остановка инфраструктуры
 

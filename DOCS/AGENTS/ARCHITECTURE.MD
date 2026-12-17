@@ -443,8 +443,8 @@ flowchart TB
 | `mime_type` | `TEXT` | MIME-тип файла |
 | `size_bytes` | `BIGINT` | Размер в байтах |
 | `sha3_512_hash` | `TEXT` | Контрольная сумма SHA3-512 для дедупликации |
-| `storage_url` | `TEXT` | Ссылка в объектном хранилище (MinIO/S3/path) |
-| `storage_provider` | `TEXT` | `minio` / `s3` / `local_fs` |
+| `storage_url` | `TEXT` | Ссылка в объектном хранилище (S3/path) |
+| `storage_provider` | `TEXT` | `s3` / `local_fs` |
 | `created_at` | `TIMESTAMPTZ` | Время загрузки |
 
 ---
@@ -499,4 +499,4 @@ flowchart TB
 - Локальная разработка — только CPU (AMD Ryzen 5 5500U). Нет CUDA/DirectML в дефолтном окружении.
 - Python через Pixi, Go через системный компилятор, Flutter через FVM.
 - Docker-инфраструктура — запланирована, но ещё не реализована.
-- Для локальной разработки парсеров соцсетей требуется: PostgreSQL, ClickHouse, MinIO (S3-совместимое хранилище для медиа).
+- Для локальной разработки парсеров соцсетей требуется: PostgreSQL, ClickHouse.
