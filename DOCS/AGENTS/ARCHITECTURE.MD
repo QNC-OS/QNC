@@ -47,6 +47,7 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 | `archived_at` | `TIMESTAMPTZ` | Архивация (`NULL` = не архивирована, доступна только для чтения/аудита) |
 
 **Инварианты:**
+
 - `created_at ≤ updated_at`
 - `updated_at ≤ deleted_at` (если `deleted_at` заполнено)
 - `deleted_at ≤ archived_at` (если `archived_at` заполнено)
@@ -200,6 +201,7 @@ erDiagram
 Язык: Python 3.11 + RDKit, CPU-only.
 
 Компоненты:
+
 - `descriptors.py` — физико-химические дескрипторы (десольватация, водородные связи, MMFF94 термы: vdW, электростатика, скручивание)
 - `conformer.py` — генерация 3D-конформеров (ETKDGv3, MMFF94 минимизация, кэширование по хешу SMILES)
 - `scorer.py` — интеграционный энтальпийный скор (геометрическое среднее, REINVENT4-подобное преобразование)
