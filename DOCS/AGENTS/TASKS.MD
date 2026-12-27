@@ -4,14 +4,15 @@
 
 Заметка: выполненные задачи перенесены в `DOCS/Archive/TASKS_COMPLETED.md`. Актуальный файл содержит только невыполненное.
 
-**Приоритет:** Сначала завершить парсеры соцсетей (VK, Telegram, YouTube), запустить сквозное тестирование Go→Python→Flutter, и только затем приступать к модулю энтальпии и докингу.
-
 ## 1. Парсеры соцсетей (VK, Telegram, YouTube) (Приоритет High)
 
-- [ ] **Аудит безопасности существующего VK парсера** — проверка `raw_data`, логирование токена, rate limiting, обработка ошибок
+- [x] **VK парсер** — реализован (`vk_parser.py`), поддерживает поля `copy_history`, `geo`, `signer_id`, `from_id`, `contacts`, `fwd_from`
+- [x] **Telegram коннектор** — `TelegramParser(BaseParser)` через Telethon реализован (`telegram_parser.py`), требует `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `TELEGRAM_PHONE`
+- [x] **YouTube коннектор** — `YouTubeParser` через yt-dlp реализован (`youtube_parser.py`), извлекает метаданные без скачивания
+- [x] **Фабрика коннекторов** — `ParserFactory` в `factory.py`, регистрация всех парсеров в `main.py`
+- [x] **Эндпоинт /parse** — принимает `platform` + `source_id` + `count`, роутит к нужному парсеру
+- [ ] **Аудит безопасности VK-парсера** — проверка `raw_data`, логирование токена, rate limiting, обработка ошибок
 - [ ] **Объектное хранилище (S3-compatible)** — таблица `media_assets`, загрузка/дедупликация по `sha3_512_hash`. MinIO не требуется проекту — объектное хранилище отложено до явной необходимости.
-- [ ] **VK парсер** — добавить поля `copy_history`, `geo`, `signer_id`, `from_id`, `contacts` (хранение по решению оператора без PII-маскирования)
-- [ ] **Telegram коннектор** — `TelegramParser(BaseParser)` через Telethon; поля `from_id`, `fwd_from`, `admins` (требует `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `TELEGRAM_PHONE` из `.env`)
 
 ## 2. Безопасность и криптография (Приоритет High)
 
@@ -26,6 +27,23 @@
 
 - [ ] **Добавить бенчмарки на регрессии масштабирования** (ClickHouse/PostgreSQL query latency, insert rate)
 - [ ] **Формальный анализ конкурентности для Outbox / message broker** (TLA+ или систематическое перебор расписаний)
+
+## 4. Интеграция модуля энтальпии (Приоритет High)
+
+- [ ] **Аудит существующего кода энтальпии** — `QNeuroChains/interactomics/molecular/binding/enthalpy/` (9 тестов, Python + RDKit, CPU-only)
+- [ ] **Интеграция энтальпийного скора в парсинг pipeline** — `QNCApp/services/python/scientific_parser/pipeline.py`
+- [ ] **API эндпоинт энтальпии в Go API** — `POST /api/v1/enthalpy/score` в `QNCApp/services/go/main.go`
+
+## 5. Докинг и биомолекулярное взаимодействие (Приоритет Medium)
+
+- [ ] **Определить место докинг-модуля** — QNeuroChains vs QNCApp/services/modules
+- [ ] **Реализовать базовый докинг** (лиганд-белок) — `QNeuroChains/interactomics/`
+- [ ] **Добавить API эндпоинт докинга** — `POST /api/v1/docking` в Go API
+
+## 6. Docker-развертывание и сквозное тестирование (Приоритет High)
+
+- [ ] **Docker-развертывание всех сервисов** — `docker-compose.yaml` с Go API, Python API, PostgreSQL, ClickHouse, Redis
+- [ ] **Сквозное тестирование Go→Python→Flutter** — запуск всех 3 сервисов, проверка `/parse` эндпоинта, проверка Flutter HealthCheckScreen
 
 ## Определение готовности (Definition of Done) для каждой задачи
 

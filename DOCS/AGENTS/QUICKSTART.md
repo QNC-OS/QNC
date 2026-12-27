@@ -91,11 +91,15 @@ pixi run pytest -k hypothesis
 
 ### 4.4 Запуск FastAPI-сервера
 
+Рабочая директория: `QNCApp/services/python` (где лежит `main.py` и `scientific_parser/`).
+
 ```powershell
+cd QNCApp/services/python
 pixi run uvicorn scientific_parser.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 Проверка: `http://localhost:8000/health` должен вернуть `{"status":"ok"}`.
+Эндпоинт `POST /parse` принимает параметры `platform` (vk, telegram, youtube, vk_video), `source_id` (domain, channel, URL) и `count`.
 
 ## 5. Go Core API
 
@@ -137,13 +141,16 @@ fvm flutter run -d edge
 
 > **Важно:** Flutter-клиент интегрирован с Go API через сервис `ApiService` (`lib/services/api_service.dart`). Страница `HealthCheckScreen` вызывает `GET /health` на `http://localhost:8080/health`. Для проверки соединения запустите Go Core API, затем Flutter-клиент и нажмите кнопку "Проверить соединение".
 
-## 7. Проверка сквозного взаимодействия (планируется)
+## 7. Проверка сквозного взаимодействия (реализовано)
 
-На текущий момент полное взаимодействие Flutter → Go API → Python не реализовано. После реализации задач из `DOCS/AGENTS/DEV_ROADMAP.md` можно будет проверить:
+Полное взаимодействие Flutter → Go API → Python реализовано. Для проверки:
 
-1. Запустить Python FastAPI на порту 8000.
-2. Запустить Go Core API (прокси на Python).
-3. Запустить Flutter-клиент и выполнить запрос `GET /health` через Go API.
+1. Запустить Python FastAPI: `cd QNCApp/services/python && pixi run uvicorn scientific_parser.main:app --host 0.0.0.0 --port 8000`
+2. Запустить Go Core API: `cd QNCApp/services/go && go run .` (порт 8080)
+3. Запустить Flutter-клиент: `cd QNCApp/apps/client && fvm flutter run -d edge`
+4. Проверить `GET /health` на обоих сервисах
+5. Проверить `POST /parse` на Python API: `POST http://localhost:8000/parse` с телом `{"platform": "vk", "source_id": "vendogor", "count": 5}`
+6. Проверить прокси Go API: `POST http://localhost:8080/api/v1/proxy/parse` с телом `{"source_id": "vendogor", "count": 5}`
 
 ## 8. Docker-инфраструктура (опционально, для локальной разработки)
 
