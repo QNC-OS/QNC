@@ -70,4 +70,5 @@ networks:
 volumes:
   pg_data:
   ch_data:
+  ch_logs:
   redis_data:
