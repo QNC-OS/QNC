@@ -45,6 +45,13 @@
 - [ ] **Docker-развертывание всех сервисов** — `docker-compose.yaml` с Go API, Python API, PostgreSQL, ClickHouse, Redis
 - [ ] **Сквозное тестирование Go→Python→Flutter** — запуск всех 3 сервисов, проверка `/parse` эндпоинта, проверка Flutter HealthCheckScreen
 
+## 7. Научные парсеры (RCSB PDB, NCBI PubMed, ClinicalTrials.gov) (Приоритет High)
+
+- [ ] **RCSB PDB парсер** — `RCSBParser(BaseParser)` через REST API `search.rcsb.org`, получение PDB ID, метаданных структуры белка
+- [ ] **NCBI PubMed парсер** — `NCBIParser(BaseParser)` через E-utilities API `eutils.ncbi.nlm.nih.gov`, поиск статей, получение абстрактов
+- [ ] **ClinicalTrials.gov парсер** — `ClinicalTrialsParser(BaseParser)` через REST API `clinicaltrials.gov/api/v2/studies`, получение клинических исследований
+- [ ] **Регистрация всех научных парсеров в фабрике** — `factory.register("pdb", RCSBParser())`, `factory.register("pubmed", NCBIParser())`, `factory.register("clinicaltrials", ClinicalTrialsParser())`
+
 ## Определение готовности (Definition of Done) для каждой задачи
 
 - Код коммитится в репозиторий
