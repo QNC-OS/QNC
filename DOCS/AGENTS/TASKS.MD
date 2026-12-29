@@ -4,6 +4,17 @@
 
 Заметка: выполненные задачи перенесены в `DOCS/Archive/TASKS_COMPLETED.md`. Актуальный файл содержит только невыполненное.
 
+## 0. Молекулярный слой CS-NMD — Этап 1 (Приоритет High) — ВЫПОЛНЕНО
+
+- [x] **ORM-модели CS-NMD** — `Molecule`, `ConformerEnsemble`, `TargetInteraction` в схеме `cs_nmd` (`db/models_cs_nmd.py`)
+- [x] **Alembic миграция cs_nmd** — `007_create_cs_nmd_tables.py` (схема `cs_nmd`, 3 таблицы, FK, JSONB, массивы Float)
+- [x] **Pydantic DTO CS-NMD** — `MoleculeCreate/Response`, `ConformerEnsembleCreate/Response`, `TargetInteractionCreate/Response` в `models.py`
+- [x] **FastAPI эндпоинты CS-NMD** — `POST/GET /api/v1/cs-nmd/molecules`, `POST/GET /api/v1/cs-nmd/conformer-ensembles`, `POST/GET /api/v1/cs-nmd/target-interactions` в `main.py`
+- [x] **Go API типы CS-NMD** — `Molecule`, `ConformerEnsemble`, `TargetInteraction` struct + DTO в `main.go`
+- [x] **Go API эндпоинты CS-NMD** — `createMoleculeHandler`, `getMoleculeHandler`, `createConformerEnsembleHandler`, `createTargetInteractionHandler` + роуты
+- [x] **Dart-модели CS-NMD** — `lib/models/cs_nmd.dart` с ручной сериализацией (без новых зависимостей)
+- [x] **Линтеры** — `ruff check`, `ruff format`, `go vet`, `go build`, `fvm dart analyze` — пройдены
+
 ## 1. Парсеры соцсетей (VK, Telegram, YouTube) (Приоритет High)
 
 - [x] **VK парсер** — реализован (`vk_parser.py`), поддерживает поля `copy_history`, `geo`, `signer_id`, `from_id`, `contacts`, `fwd_from`
@@ -32,7 +43,7 @@
 
 - [ ] **Аудит существующего кода энтальпии** — `QNeuroChains/interactomics/molecular/binding/enthalpy/` (9 тестов, Python + RDKit, CPU-only)
 - [ ] **Интеграция энтальпийного скора в парсинг pipeline** — `QNCApp/services/python/scientific_parser/pipeline.py`
-- [ ] **API эндпоинт энтальпии в Go API** — `POST /api/v1/enthalpy/score` в `QNCApp/services/go/main.go`
+- [x] **API эндпоинт энтальпии в Go API** — `POST /api/v1/enthalpy/score` в `QNCApp/services/go/main.go`
 
 ## 5. Докинг и биомолекулярное взаимодействие (Приоритет Medium)
 
@@ -40,7 +51,16 @@
 - [ ] **Реализовать базовый докинг** (лиганд-белок) — `QNeuroChains/interactomics/`
 - [ ] **Добавить API эндпоинт докинга** — `POST /api/v1/docking` в Go API
 
-## 6. Docker-развертывание и сквозное тестирование (Приоритет High)
+## 6. Фармакокинетический мост (ГЭБ) — Этап 2 CS-NMD (Приоритет Medium)
+
+- [ ] **ORM-модель pk_bbb_profiles** — схема `cs_nmd`, поля `kp_uu_brain`, `pgp_efflux_ratio`, `plasma_protein_binding_fu`, `pk_model_params`
+- [ ] **Alembic миграция pk_bbb_profiles** — таблица в схеме `cs_nmd`
+- [ ] **Pydantic DTO pk_bbb_profiles** — `PkBbbProfileCreate/Response`
+- [ ] **FastAPI эндпоинты pk_bbb_profiles** — `POST/GET /api/v1/cs-nmd/pk-bbb-profiles`
+- [ ] **Go API типы и эндпоинты pk_bbb_profiles** — struct, DTO, handler, роуты
+- [ ] **Модель PK расчета C_u,brain(t)** — двухкамерная модель, перевод дозы в концентрацию в мозге
+
+## 7. Docker-развертывание и сквозное тестирование (Приоритет High)
 
 - [ ] **Docker-развертывание всех сервисов** — `docker-compose.yaml` с Go API, Python API, PostgreSQL, ClickHouse, Redis
 - [ ] **Сквозное тестирование Go→Python→Flutter** — запуск всех 3 сервисов, проверка `/parse` эндпоинта, проверка Flutter HealthCheckScreen

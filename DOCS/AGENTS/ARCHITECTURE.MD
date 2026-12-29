@@ -66,6 +66,7 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 | ----- | -------- | ------- | ------------------- |
 | `go_schema` | Go Core API | `users` | `golang-migrate/migrate` |
 | `py_schema` | Python-сервис | `sources`, `parse_jobs`, `posts_meta`, `schedules`, `video_transcripts`, `knowledge_base` | Alembic |
+| `cs_nmd` | Python-сервис | `molecules`, `conformer_ensembles`, `target_interactions` | Alembic |
 
 ### Правила работы со схемами
 
@@ -169,6 +170,52 @@ erDiagram
         TIMESTAMPTZ archived_at
         TIMESTAMPTZ deleted_at
     }
+
+    cs_nmd.molecules {
+        UUID mol_id PK
+        VARCHAR(27) inchikey UK
+        TEXT canonical_smiles
+        INT protonation_state_charge
+        TEXT murcko_scaffold
+        JSONB physicochemical_props
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+        TIMESTAMPTZ deleted_at
+        TIMESTAMPTZ archived_at
+    }
+
+    cs_nmd.conformer_ensembles {
+        UUID ensemble_id PK
+        UUID mol_id FK
+        UUID target_id
+        ENUM sampling_method
+        JSONB tsallis_params
+        FLOAT[] cluster_weights
+        FLOAT[] cluster_energies_kcal
+        TEXT zarr_uri
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+        TIMESTAMPTZ deleted_at
+        TIMESTAMPTZ archived_at
+    }
+
+    cs_nmd.target_interactions {
+        UUID interaction_id PK
+        UUID mol_id FK
+        UUID target_id
+        ENUM source_type
+        FLOAT affinity_pki
+        FLOAT pki_std
+        FLOAT k_on_m_min
+        FLOAT k_off_min
+        FLOAT residence_time_tau_min
+        JSONB pathway_efficacy
+        TEXT fes_zarr_uri
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+        TIMESTAMPTZ deleted_at
+        TIMESTAMPTZ archived_at
+    }
 ```
 
 ---
@@ -209,3 +256,38 @@ erDiagram
 - `tests/test_enthalpy.py` — property-based тесты (Hypothesis, 9 тестов)
 
 Статус: реализован, требует интеграции в парсинг pipeline и Go API.
+
+## 9. CS-NMD (Cross-Scale Neuro-Molecular Dataset) — молекулярный слой
+
+### 9.1 Обзор
+
+Молекулярный слой CS-NMD реализует Блок А архитектуры Cross-Scale Neuro-Molecular Dataset:
+
+| Сущность | Назначение | Хранение |
+|----------|------------|----------|
+| `molecules` | Реестр химических структур (канонические лиганды, дедупликация по InChIKey) | PostgreSQL схема `cs_nmd` |
+| `conformer_ensembles` | Результаты GSA / REMD сэмплирования конформаций | PostgreSQL + zarr (координаты) |
+| `target_interactions` | Связь лиганда с мишенью (фармакодинамика, метадинамика) | PostgreSQL + zarr (FES поверхности) |
+
+### 9.2 API эндпоинты
+
+Все эндпоинты доступны через Go Core API (прокси к Python/ML-воркеру) и напрямую через Python FastAPI:
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| `POST` | `/api/v1/cs-nmd/molecules` | Создать молекулу |
+| `GET` | `/api/v1/cs-nmd/molecules/{mol_id}` | Получить молекулу по ID |
+| `GET` | `/api/v1/cs-nmd/molecules` | Список молекул с пагинацией |
+| `POST` | `/api/v1/cs-nmd/conformer-ensembles` | Создать ансамбль конформаций |
+| `GET` | `/api/v1/cs-nmd/conformer-ensembles/{ensemble_id}` | Получить ансамбль по ID |
+| `POST` | `/api/v1/cs-nmd/target-interactions` | Создать взаимодействие лиганд-мишень |
+| `GET` | `/api/v1/cs-nmd/target-interactions/{interaction_id}` | Получить взаимодействие по ID |
+
+### 9.3 Правила работы со схемой `cs_nmd`
+
+1. Схема `cs_nmd` владеет Python-сервисом (Alembic миграции).
+2. Cross-schema Foreign Keys не используются (связи через mol_id на уровне приложения).
+3. Go API не создает таблицы в `cs_nmd` напрямую — только читает/пишет через свои эндпоинты, проксируя в Python при необходимости.
+4. Все таблицы содержат мягкое удаление: `created_at`, `updated_at`, `deleted_at`, `archived_at`.
+5. InChIKey — уникальный ключ дедупликации (27 символов, индекс).
+6. Zarr URIs хранятся как текстовые ссылки на массивы в S3-совместимом хранилище (MinIO).

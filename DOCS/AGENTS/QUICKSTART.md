@@ -101,6 +101,14 @@ pixi run uvicorn scientific_parser.main:app --reload --host 0.0.0.0 --port 8000
 Проверка: `http://localhost:8000/health` должен вернуть `{"status":"ok"}`.
 Эндпоинт `POST /parse` принимает параметры `platform` (vk, telegram, youtube, vk_video), `source_id` (domain, channel, URL) и `count`.
 
+CS-NMD эндпоинты Python FastAPI:
+- `POST /api/v1/cs-nmd/molecules` — создать молекулу
+- `GET /api/v1/cs-nmd/molecules/{mol_id}` — получить молекулу
+- `POST /api/v1/cs-nmd/conformer-ensembles` — создать ансамбль конформаций
+- `GET /api/v1/cs-nmd/conformer-ensembles/{ensemble_id}` — получить ансамбль
+- `POST /api/v1/cs-nmd/target-interactions` — создать взаимодействие лиганд-мишень
+- `GET /api/v1/cs-nmd/target-interactions/{interaction_id}` — получить взаимодействие
+
 ## 5. Go Core API
 
 Рабочая директория: `QNCApp/services/go` (где лежит `go.mod`).
@@ -114,7 +122,7 @@ go run .
 
 Ожидаемый вывод: `QNCApp Go Core API is ready`.
 
-> **Важно:** в `main.go` реализованы эндпоинты `GET /health`, `GET /api/v1/users/{id}`, `GET /api/v1/users`, `POST /api/v1/proxy/parse` (прокси к Python-воркеру на `http://localhost:8000/parse`).
+> **Важно:** в `main.go` реализованы эндпоинты `GET /health`, `GET /api/v1/users/{id}`, `GET /api/v1/users`, `POST /api/v1/proxy/parse` (прокси к Python-воркеру на `http://localhost:8000/parse`), `POST /api/v1/enthalpy/score`, а также CS-NMD молекулярный слой: `POST/GET /api/v1/cs-nmd/molecules`, `POST/GET /api/v1/cs-nmd/conformer-ensembles`, `POST/GET /api/v1/cs-nmd/target-interactions`.
 
 ### Проверка статического анализа
 
