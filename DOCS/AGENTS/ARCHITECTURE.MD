@@ -66,7 +66,7 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 | ----- | -------- | ------- | ------------------- |
 | `go_schema` | Go Core API | `users` | `golang-migrate/migrate` |
 | `py_schema` | Python-сервис | `sources`, `parse_jobs`, `posts_meta`, `schedules`, `video_transcripts`, `knowledge_base` | Alembic |
-| `cs_nmd` | Python-сервис | `molecules`, `conformer_ensembles`, `target_interactions` | Alembic |
+| `cs_nmd` | Python-сервис | `molecules`, `conformer_ensembles`, `target_interactions`, `pk_bbb_profiles` | Alembic |
 
 ### Правила работы со схемами
 
@@ -216,6 +216,19 @@ erDiagram
         TIMESTAMPTZ deleted_at
         TIMESTAMPTZ archived_at
     }
+
+    cs_nmd.pk_bbb_profiles {
+        UUID pk_id PK
+        UUID mol_id FK
+        FLOAT kp_uu_brain
+        FLOAT pgp_efflux_ratio
+        FLOAT plasma_protein_binding_fu
+        JSONB pk_model_params
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+        TIMESTAMPTZ deleted_at
+        TIMESTAMPTZ archived_at
+    }
 ```
 
 ---
@@ -268,6 +281,7 @@ erDiagram
 | `molecules` | Реестр химических структур (канонические лиганды, дедупликация по InChIKey) | PostgreSQL схема `cs_nmd` |
 | `conformer_ensembles` | Результаты GSA / REMD сэмплирования конформаций | PostgreSQL + zarr (координаты) |
 | `target_interactions` | Связь лиганда с мишенью (фармакодинамика, метадинамика) | PostgreSQL + zarr (FES поверхности) |
+| `pk_bbb_profiles` | Профиль проницаемости ГЭБ и экспозиция в мозге | PostgreSQL схема `cs_nmd` |
 
 ### 9.2 API эндпоинты
 
@@ -282,6 +296,9 @@ erDiagram
 | `GET` | `/api/v1/cs-nmd/conformer-ensembles/{ensemble_id}` | Получить ансамбль по ID |
 | `POST` | `/api/v1/cs-nmd/target-interactions` | Создать взаимодействие лиганд-мишень |
 | `GET` | `/api/v1/cs-nmd/target-interactions/{interaction_id}` | Получить взаимодействие по ID |
+| `POST` | `/api/v1/cs-nmd/pk-bbb-profiles` | Создать профиль ГЭБ |
+| `GET` | `/api/v1/cs-nmd/pk-bbb-profiles/{pk_id}` | Получить профиль ГЭБ по ID |
+| `GET` | `/api/v1/cs-nmd/pk-bbb-profiles` | Список профилей ГЭБ с пагинацией |
 
 ### 9.3 Правила работы со схемой `cs_nmd`
 

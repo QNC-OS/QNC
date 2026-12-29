@@ -51,13 +51,13 @@
 - [ ] **Реализовать базовый докинг** (лиганд-белок) — `QNeuroChains/interactomics/`
 - [ ] **Добавить API эндпоинт докинга** — `POST /api/v1/docking` в Go API
 
-## 6. Фармакокинетический мост (ГЭБ) — Этап 2 CS-NMD (Приоритет Medium)
+## 6. Фармакокинетический мост (ГЭБ) — Этап 2 CS-NMD (Приоритет Medium) — ВЫПОЛНЕНО
 
-- [ ] **ORM-модель pk_bbb_profiles** — схема `cs_nmd`, поля `kp_uu_brain`, `pgp_efflux_ratio`, `plasma_protein_binding_fu`, `pk_model_params`
-- [ ] **Alembic миграция pk_bbb_profiles** — таблица в схеме `cs_nmd`
-- [ ] **Pydantic DTO pk_bbb_profiles** — `PkBbbProfileCreate/Response`
-- [ ] **FastAPI эндпоинты pk_bbb_profiles** — `POST/GET /api/v1/cs-nmd/pk-bbb-profiles`
-- [ ] **Go API типы и эндпоинты pk_bbb_profiles** — struct, DTO, handler, роуты
+- [x] **ORM-модель pk_bbb_profiles** — схема `cs_nmd`, поля `kp_uu_brain`, `pgp_efflux_ratio`, `plasma_protein_binding_fu`, `pk_model_params`
+- [x] **Alembic миграция pk_bbb_profiles** — таблица в схеме `cs_nmd`
+- [x] **Pydantic DTO pk_bbb_profiles** — `PkBbbProfileCreate/Response`
+- [x] **FastAPI эндпоинты pk_bbb_profiles** — `POST/GET /api/v1/cs-nmd/pk-bbb-profiles`
+- [x] **Go API типы и эндпоинты pk_bbb_profiles** — struct, DTO, handler, роуты
 - [ ] **Модель PK расчета C_u,brain(t)** — двухкамерная модель, перевод дозы в концентрацию в мозге
 
 ## 7. Docker-развертывание и сквозное тестирование (Приоритет High)

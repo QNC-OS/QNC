@@ -108,6 +108,9 @@ CS-NMD эндпоинты Python FastAPI:
 - `GET /api/v1/cs-nmd/conformer-ensembles/{ensemble_id}` — получить ансамбль
 - `POST /api/v1/cs-nmd/target-interactions` — создать взаимодействие лиганд-мишень
 - `GET /api/v1/cs-nmd/target-interactions/{interaction_id}` — получить взаимодействие
+- `POST /api/v1/cs-nmd/pk-bbb-profiles` — создать профиль ГЭБ
+- `GET /api/v1/cs-nmd/pk-bbb-profiles/{pk_id}` — получить профиль ГЭБ
+- `GET /api/v1/cs-nmd/pk-bbb-profiles` — список профилей ГЭБ
 
 ## 5. Go Core API
 
