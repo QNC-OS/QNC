@@ -66,7 +66,7 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 | ----- | -------- | ------- | ------------------- |
 | `go_schema` | Go Core API | `users` | `golang-migrate/migrate` |
 | `py_schema` | Python-сервис | `sources`, `parse_jobs`, `posts_meta`, `schedules`, `video_transcripts`, `knowledge_base` | Alembic |
-| `cs_nmd` | Python-сервис | `molecules`, `conformer_ensembles`, `target_interactions`, `pk_bbb_profiles` | Alembic |
+| `cs_nmd` | Python-сервис | `molecules`, `conformer_ensembles`, `target_interactions`, `pk_bbb_profiles`, `brain_parcellations`, `pharmacological_sessions`, `neuroimaging_tensors`, `cognitome_phenotypes` | Alembic |
 
 ### Правила работы со схемами
 
@@ -229,6 +229,60 @@ erDiagram
         TIMESTAMPTZ deleted_at
         TIMESTAMPTZ archived_at
     }
+
+    cs_nmd.brain_parcellations {
+        VARCHAR atlas_id PK
+        VARCHAR coordinate_space
+        INTEGER n_regions
+        TEXT receptor_density_uri
+        TEXT transcriptomic_uri
+        TEXT structural_connectome_uri
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+        TIMESTAMPTZ deleted_at
+        TIMESTAMPTZ archived_at
+    }
+
+    cs_nmd.pharmacological_sessions {
+        UUID session_id PK
+        VARCHAR subject_hash
+        UUID mol_id FK
+        UUID atlas_id FK
+        FLOAT dose_mg
+        ENUM route
+        INTEGER scan_offset_min
+        FLOAT estimated_brain_conc_nM
+        JSONB preprocessing_pipeline
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+        TIMESTAMPTZ deleted_at
+        TIMESTAMPTZ archived_at
+    }
+
+    cs_nmd.neuroimaging_tensors {
+        UUID tensor_id PK
+        UUID session_id FK
+        ENUM modality
+        TEXT timeseries_uri
+        TEXT static_fc_uri
+        TEXT dynamic_fc_uri
+        JSONB spectral_entropy_metrics
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+        TIMESTAMPTZ deleted_at
+        TIMESTAMPTZ archived_at
+    }
+
+    cs_nmd.cognitome_phenotypes {
+        UUID pheno_id PK
+        UUID session_id FK
+        JSONB cognitive_domain_scores
+        JSONB subjective_scales
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+        TIMESTAMPTZ deleted_at
+        TIMESTAMPTZ archived_at
+    }
 ```
 
 ---
@@ -282,6 +336,10 @@ erDiagram
 | `conformer_ensembles` | Результаты GSA / REMD сэмплирования конформаций | PostgreSQL + zarr (координаты) |
 | `target_interactions` | Связь лиганда с мишенью (фармакодинамика, метадинамика) | PostgreSQL + zarr (FES поверхности) |
 | `pk_bbb_profiles` | Профиль проницаемости ГЭБ и экспозиция в мозге | PostgreSQL схема `cs_nmd` |
+| `brain_parcellations` | Проекционные матрицы атласов (Schaefer, AHBA, коннектомы) | HDF5/Zarr URI + PostgreSQL метаданные |
+| `pharmacological_sessions` | Фармакологические сессии (доза, путь введения, субъект) | PostgreSQL схема `cs_nmd` |
+| `neuroimaging_tensors` | fMRI/EEG/MEG/PET временные ряды и матрицы FC | Zarr (BIDS Derivatives) + PostgreSQL метаданные |
+| `cognitome_phenotypes` | Когнитивные и феноменологические метрики | PostgreSQL схема `cs_nmd` |
 
 ### 9.2 API эндпоинты
 
@@ -299,6 +357,18 @@ erDiagram
 | `POST` | `/api/v1/cs-nmd/pk-bbb-profiles` | Создать профиль ГЭБ |
 | `GET` | `/api/v1/cs-nmd/pk-bbb-profiles/{pk_id}` | Получить профиль ГЭБ по ID |
 | `GET` | `/api/v1/cs-nmd/pk-bbb-profiles` | Список профилей ГЭБ с пагинацией |
+| `POST` | `/api/v1/cs-nmd/brain-parcellations` | Создать атлас мозга |
+| `GET` | `/api/v1/cs-nmd/brain-parcellations/{atlas_id}` | Получить атлас по ID |
+| `GET` | `/api/v1/cs-nmd/brain-parcellations` | Список атласов |
+| `POST` | `/api/v1/cs-nmd/pharmacological-sessions` | Создать фармакологическую сессию |
+| `GET` | `/api/v1/cs-nmd/pharmacological-sessions/{session_id}` | Получить сессию по ID |
+| `GET` | `/api/v1/cs-nmd/pharmacological-sessions` | Список сессий |
+| `POST` | `/api/v1/cs-nmd/neuroimaging-tensors` | Создать нейровизуализационный тензор |
+| `GET` | `/api/v1/cs-nmd/neuroimaging-tensors/{tensor_id}` | Получить тензор по ID |
+| `GET` | `/api/v1/cs-nmd/neuroimaging-tensors` | Список тензоров |
+| `POST` | `/api/v1/cs-nmd/cognitome-phenotypes` | Создать когнитомный фенотип |
+| `GET` | `/api/v1/cs-nmd/cognitome-phenotypes/{pheno_id}` | Получить фенотип по ID |
+| `GET` | `/api/v1/cs-nmd/cognitome-phenotypes` | Список фенотипов |
 
 ### 9.3 Правила работы со схемой `cs_nmd`
 
