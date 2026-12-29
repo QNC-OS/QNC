@@ -1,4 +1,4 @@
-version: '3.8'
+﻿version: '3.8'
 
 services:
   postgres:
@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: qnc_db
       POSTGRES_USER: qnc_user
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qnc_password}
+      POSTGRES_PASSWORD: 
     ports:
       - "5432:5432"
     volumes:
@@ -63,6 +63,59 @@ services:
       - qnc_network
     restart: unless-stopped
 
+  minio:
+    image: minio/minio:RELEASE.2023-08-16T21-44-45Z
+    container_name: qnc-minio
+    environment:
+      MINIO_ROOT_USER: 
+      MINIO_ROOT_PASSWORD: 
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - qnc_network
+    restart: unless-stopped
+
+  go-api:
+    build:
+      context: ./QNCApp/services/go
+      dockerfile: Dockerfile
+    container_name: qnc-go-api
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/qnc_db?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - qnc_network
+    restart: unless-stopped
+
+  python-api:
+    build:
+      context: ./QNCApp/services/python
+      dockerfile: Dockerfile
+    container_name: qnc-python-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://qnc_user:qnc_password@postgres:5432/qnc_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - qnc_network
+    restart: unless-stopped
+
 networks:
   qnc_network:
     driver: bridge
@@ -72,3 +125,4 @@ volumes:
   ch_data:
   ch_logs:
   redis_data:
+  minio_data:
