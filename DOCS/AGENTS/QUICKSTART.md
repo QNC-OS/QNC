@@ -17,7 +17,9 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 
 | Стек | Путь | Технологии | Роль |
 |------|------|------------|------|
-| Python / ML | `QNCApp/services/python/scientific_parser` | FastAPI, uvicorn, httpx, APScheduler, ClearML | Парсинг VK, автопланирование, диспатч |
+| Python / ML (scientific_parser) | `QNCApp/services/python/scientific_parser` | FastAPI, uvicorn, httpx, APScheduler, ClearML | Парсинг VK, автопланирование, диспатч |
+| Python / ML (cs_nmd) | `QNCApp/services/python/cs_nmd` | FastAPI, uvicorn, SQLAlchemy, Alembic | Молекулярный датасет CS-NMD (8 сущностей) |
+| Python / ML (molecular) | `QNCApp/services/python/molecular` | FastAPI, uvicorn, RDKit | Энтальпийный скор, докинг лиганд-белок |
 | Go Core API | `QNCApp/services/go` | Go 1.27+ | Роутинг, аутентификация, прокси к Python/ClickHouse |
 | Flutter-клиент | `QNCApp/apps/client` | Flutter, DivKit, yx_state, yx_scope, yx_navigation | UI, только через Go API |
 
@@ -89,8 +91,9 @@ pixi run pytest -k hypothesis
 
 Ожидается: все тесты в `QNCApp/services/python/scientific_parser/tests/` проходят.
 
-### 4.4 Запуск FastAPI-сервера
+### 4.4 Запуск FastAPI-серверов
 
+#### wissenschaftlicher парсер (scientific_parser)
 Рабочая директория: `QNCApp/services/python` (где лежит `main.py` и `scientific_parser/`).
 
 ```powershell
@@ -101,6 +104,15 @@ pixi run uvicorn scientific_parser.main:app --reload --host 0.0.0.0 --port 8000
 Проверка: `http://localhost:8000/health` должен вернуть `{"status":"ok"}`.
 Эндпоинт `POST /parse` принимает параметры `platform` (vk, telegram, youtube, vk_video), `source_id` (domain, channel, URL) и `count`.
 
+#### CS-NMD сервер (cs_nmd)
+Рабочая директория: `QNCApp/services/python` (где лежит `cs_nmd/main.py`).
+
+```powershell
+cd QNCApp/services/python
+pixi run uvicorn cs_nmd.main:app --reload --host 0.0.0.0 --port 8001
+```
+
+Проверка: `http://localhost:8001/health` должен вернуть `{"status":"ok"}`.
 CS-NMD эндпоинты Python FastAPI:
 - `POST /api/v1/cs-nmd/molecules` — создать молекулу
 - `GET /api/v1/cs-nmd/molecules/{mol_id}` — получить молекулу
@@ -111,6 +123,31 @@ CS-NMD эндпоинты Python FastAPI:
 - `POST /api/v1/cs-nmd/pk-bbb-profiles` — создать профиль ГЭБ
 - `GET /api/v1/cs-nmd/pk-bbb-profiles/{pk_id}` — получить профиль ГЭБ
 - `GET /api/v1/cs-nmd/pk-bbb-profiles` — список профилей ГЭБ
+- `POST /api/v1/cs-nmd/brain-parcellations` — создать атлас мозга
+- `GET /api/v1/cs-nmd/brain-parcellations/{atlas_id}` — получить атлас по ID
+- `GET /api/v1/cs-nmd/brain-parcellations` — список атласов
+- `POST /api/v1/cs-nmd/pharmacological-sessions` — создать фармакологическую сессию
+- `GET /api/v1/cs-nmd/pharmacological-sessions/{session_id}` — получить сессию по ID
+- `GET /api/v1/cs-nmd/pharmacological-sessions` — список сессий
+- `POST /api/v1/cs-nmd/neuroimaging-tensors` — создать нейровизуализационный тензор
+- `GET /api/v1/cs-nmd/neuroimaging-tensors/{tensor_id}` — получить тензор по ID
+- `GET /api/v1/cs-nmd/neuroimaging-tensors` — список тензоров
+- `POST /api/v1/cs-nmd/cognitome-phenotypes` — создать когнитомный фенотип
+- `GET /api/v1/cs-nmd/cognitome-phenotypes/{pheno_id}` — получить фенотип по ID
+- `GET /api/v1/cs-nmd/cognitome-phenotypes` — список фенотипов
+
+#### Молекулярный сервер (molecular)
+Рабочая директория: `QNCApp/services/python` (где лежит `molecular/main.py`).
+
+```powershell
+cd QNCApp/services/python
+pixi run uvicorn molecular.main:app --reload --host 0.0.0.0 --port 8002
+```
+
+Проверка: `http://localhost:8002/health` должен вернуть `{"status":"ok"}`.
+Молекулярные эндпоинты Python FastAPI:
+- `POST /api/v1/molecular/enthalpy/score` — энтальпийный скор молекулы
+- `POST /api/v1/molecular/docking` — докинг лиганд-белок (статус: заглушка)
 
 ## 5. Go Core API
 
