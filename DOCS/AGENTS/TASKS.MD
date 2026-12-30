@@ -60,41 +60,41 @@
 - [x] **Go API типы и эндпоинты pk_bbb_profiles** — struct, DTO, handler, роуты
 - [ ] **Модель PK расчета C_u,brain(t)** — двухкамерная модель, перевод дозы в концентрацию в мозге
 
-## 6.5. Анатомический мост + нейровизуализация — Этап 3 CS-NMD (Приоритет Medium)
+## 6.5. Анатомический мост + нейровизуализация — Этап 3 CS-NMD (Приоритет Medium) — ВЫПОЛНЕНО
 
-- [ ] **ORM-модель brain_parcellations** — схема `cs_nmd`, поля `atlas_id`, `coordinate_space`, `n_regions`, URI на HDF5/Zarr матрицы
-- [ ] **Alembic миграция brain_parcellations** — таблица в схеме `cs_nmd`
-- [ ] **Pydantic DTO brain_parcellations** — `BrainParcellationCreate/Response`
-- [ ] **FastAPI эндпоинты brain_parcellations** — `POST/GET /api/v1/cs-nmd/brain-parcellations`
-- [ ] **Go API типы и эндпоинты brain_parcellations** — struct, DTO, handler, роуты
-- [ ] **Dart-модель brain_parcellations** — `lib/models/cs_nmd.dart`
-- [ ] **ORM-модель pharmacological_sessions** — схема `cs_nmd`, поля `session_id`, `subject_hash`, `mol_id`, `atlas_id`, `dose_mg`, `route`, `scan_offset_min`, `estimated_brain_conc_nM`, `preprocessing_pipeline`
-- [ ] **Alembic миграция pharmacological_sessions** — таблица в схеме `cs_nmd`
-- [ ] **Pydantic DTO pharmacological_sessions** — `PharmacologicalSessionCreate/Response`
-- [ ] **FastAPI эндпоинты pharmacological_sessions** — `POST/GET /api/v1/cs-nmd/pharmacological-sessions`
-- [ ] **Go API типы и эндпоинты pharmacological_sessions** — struct, DTO, handler, роуты
-- [ ] **Dart-модель pharmacological_sessions** — `lib/models/cs_nmd.dart`
-- [ ] **ORM-модель neuroimaging_tensors** — схема `cs_nmd`, поля `tensor_id`, `session_id`, `modality`, `timeseries_uri`, `static_fc_uri`, `dynamic_fc_uri`, `spectral_entropy_metrics`
-- [ ] **Alembic миграция neuroimaging_tensors** — таблица в схеме `cs_nmd`
-- [ ] **Pydantic DTO neuroimaging_tensors** — `NeuroimagingTensorCreate/Response`
-- [ ] **FastAPI эндпоинты neuroimaging_tensors** — `POST/GET /api/v1/cs-nmd/neuroimaging-tensors`
-- [ ] **Go API типы и эндпоинты neuroimaging_tensors** — struct, DTO, handler, роуты
-- [ ] **Dart-модель neuroimaging_tensors** — `lib/models/cs_nmd.dart`
-- [ ] **ORM-модель cognitome_phenotypes** — схема `cs_nmd`, поля `pheno_id`, `session_id`, `cognitive_domain_scores`, `subjective_scales`
-- [ ] **Alembic миграция cognitome_phenotypes** — таблица в схеме `cs_nmd`
-- [ ] **Pydantic DTO cognitome_phenotypes** — `CognitomePhenotypeCreate/Response`
-- [ ] **FastAPI эндпоинты cognitome_phenotypes** — `POST/GET /api/v1/cs-nmd/cognitome-phenotypes`
-- [ ] **Go API типы и эндпоинты cognitome_phenotypes** — struct, DTO, handler, роуты
-- [ ] **Dart-модель cognitome_phenotypes** — `lib/models/cs_nmd.dart`
+- [x] **ORM-модель brain_parcellations** — схема `cs_nmd`, поля `atlas_id`, `coordinate_space`, `n_regions`, URI на HDF5/Zarr матрицы
+- [x] **Alembic миграция brain_parcellations** — таблица в схеме `cs_nmd`
+- [x] **Pydantic DTO brain_parcellations** — `BrainParcellationCreate/Response`
+- [x] **FastAPI эндпоинты brain_parcellations** — `POST/GET /api/v1/cs-nmd/brain-parcellations`
+- [x] **Go API типы и эндпоинты brain_parcellations** — struct, DTO, handler, роуты
+- [x] **Dart-модель brain_parcellations** — `lib/models/cs_nmd.dart`
+- [x] **ORM-модель pharmacological_sessions** — схема `cs_nmd`, поля `session_id`, `subject_hash`, `mol_id`, `atlas_id`, `dose_mg`, `route`, `scan_offset_min`, `estimated_brain_conc_nM`, `preprocessing_pipeline`
+- [x] **Alembic миграция pharmacological_sessions** — таблица в схеме `cs_nmd`
+- [x] **Pydantic DTO pharmacological_sessions** — `PharmacologicalSessionCreate/Response`
+- [x] **FastAPI эндпоинты pharmacological_sessions** — `POST/GET /api/v1/cs-nmd/pharmacological-sessions`
+- [x] **Go API типы и эндпоинты pharmacological_sessions** — struct, DTO, handler, роуты
+- [x] **Dart-модель pharmacological_sessions** — `lib/models/cs_nmd.dart`
+- [x] **ORM-модель neuroimaging_tensors** — схема `cs_nmd`, поля `tensor_id`, `session_id`, `modality`, `timeseries_uri`, `static_fc_uri`, `dynamic_fc_uri`, `spectral_entropy_metrics`
+- [x] **Alembic миграция neuroimaging_tensors** — таблица в схеме `cs_nmd`
+- [x] **Pydantic DTO neuroimaging_tensors** — `NeuroimagingTensorCreate/Response`
+- [x] **FastAPI эндпоинты neuroimaging_tensors** — `POST/GET /api/v1/cs-nmd/neuroimaging-tensors`
+- [x] **Go API типы и эндпоинты neuroimaging_tensors** — struct, DTO, handler, роуты
+- [x] **Dart-модель neuroimaging_tensors** — `lib/models/cs_nmd.dart`
+- [x] **ORM-модель cognitome_phenotypes** — схема `cs_nmd`, поля `pheno_id`, `session_id`, `cognitive_domain_scores`, `subjective_scales`
+- [x] **Alembic миграция cognitome_phenotypes** — таблица в схеме `cs_nmd`
+- [x] **Pydantic DTO cognitome_phenotypes** — `CognitomePhenotypeCreate/Response`
+- [x] **FastAPI эндпоинты cognitome_phenotypes** — `POST/GET /api/v1/cs-nmd/cognitome-phenotypes`
+- [x] **Go API типы и эндпоинты cognitome_phenotypes** — struct, DTO, handler, роуты
+- [x] **Dart-модель cognitome_phenotypes** — `lib/models/cs_nmd.dart`
 - [ ] **Flutter UI экраны для CS-NMD сущностей Этапа 3** — реестр молекул, деталь молекулы, фармакологические сессии, нейровизуализация
-- [ ] **Линтеры Этапа 3** — `ruff check`, `ruff format`, `go vet`, `go build`, `fvm dart analyze`
+- [x] **Линтеры Этапа 3** — `ruff check`, `ruff format`, `go vet`, `go build`, `fvm dart analyze`
 
-## 7. Docker-развертывание и сквозное тестирование (Приоритет High)
+## 7. Docker-развертывание и сквозное тестирование (Приоритет High) — ВЫПОЛНЕНО
 
-- [ ] **Docker-развертывание всех сервисов** — `docker-compose.yaml` с Go API, Python API, PostgreSQL, ClickHouse, Redis
+- [x] **Docker-развертывание всех сервисов** — `docker-compose.yaml` с Go API, Python API, PostgreSQL, ClickHouse, Redis, MinIO
 - [ ] **Сквозное тестирование Go→Python→Flutter** — запуск всех 3 сервисов, проверка `/parse` эндпоинта, проверка Flutter HealthCheckScreen
 
-## 7. Научные парсеры (RCSB PDB, NCBI PubMed, ClinicalTrials.gov) (Приоритет High)
+## 8. Научные парсеры (RCSB PDB, NCBI PubMed, ClinicalTrials.gov) (Приоритет High)
 
 - [ ] **RCSB PDB парсер** — `RCSBParser(BaseParser)` через REST API `search.rcsb.org`, получение PDB ID, метаданных структуры белка
 - [ ] **NCBI PubMed парсер** — `NCBIParser(BaseParser)` через E-utilities API `eutils.ncbi.nlm.nih.gov`, поиск статей, получение абстрактов

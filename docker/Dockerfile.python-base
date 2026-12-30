@@ -1,0 +1,14 @@
+FROM prefixdev/pixi:latest AS python-base
+
+WORKDIR /app
+
+COPY pixi.toml pixi.lock ./
+
+RUN pixi install --locked
+
+COPY . .
+
+ENV PIXI_HOME=/root/.pixi
+ENV PATH=/root/.pixi/bin:$PATH
+
+CMD ["pixi", "run", "python"]

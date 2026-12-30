@@ -1,0 +1,5 @@
+FROM python-base AS scientific-parser
+
+WORKDIR /app/QNCApp/services/python
+
+CMD ["pixi", "run", "uvicorn", "scientific_parser.main:app", "--host", "0.0.0.0", "--port", "8000"]

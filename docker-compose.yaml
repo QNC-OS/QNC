@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: qnc_db
       POSTGRES_USER: qnc_user
-      POSTGRES_PASSWORD: 
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qnc_password}
     ports:
       - "5432:5432"
     volumes:
@@ -67,8 +67,8 @@ services:
     image: minio/minio:RELEASE.2023-08-16T21-44-45Z
     container_name: qnc-minio
     environment:
-      MINIO_ROOT_USER: 
-      MINIO_ROOT_PASSWORD: 
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
     ports:
       - "9000:9000"
       - "9001:9001"
@@ -86,8 +86,8 @@ services:
 
   go-api:
     build:
-      context: ./QNCApp/services/go
-      dockerfile: Dockerfile
+      context: ../
+      dockerfile: docker/Dockerfile.go-api
     container_name: qnc-go-api
     ports:
       - "8080:8080"
@@ -100,13 +100,45 @@ services:
       - qnc_network
     restart: unless-stopped
 
-  python-api:
+  python-parser-api:
     build:
-      context: ./QNCApp/services/python
-      dockerfile: Dockerfile
-    container_name: qnc-python-api
+      context: ../
+      dockerfile: docker/Dockerfile.scientific-parser
+    container_name: qnc-python-parser-api
     ports:
       - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://qnc_user:qnc_password@postgres:5432/qnc_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - qnc_network
+    restart: unless-stopped
+
+  python-cs-nmd-api:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.cs-nmd
+    container_name: qnc-python-cs-nmd-api
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://qnc_user:qnc_password@postgres:5432/qnc_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - qnc_network
+    restart: unless-stopped
+
+  python-molecular-api:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.molecular
+    container_name: qnc-python-molecular-api
+    ports:
+      - "8002:8002"
     environment:
       - DATABASE_URL=postgresql+asyncpg://qnc_user:qnc_password@postgres:5432/qnc_db
     depends_on:

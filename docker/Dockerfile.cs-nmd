@@ -1,0 +1,5 @@
+FROM python-base AS cs-nmd
+
+WORKDIR /app/QNCApp/services/python/cs_nmd
+
+CMD ["pixi", "run", "uvicorn", "cs_nmd.main:app", "--host", "0.0.0.0", "--port", "8001"]

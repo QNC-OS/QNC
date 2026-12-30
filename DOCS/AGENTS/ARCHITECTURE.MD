@@ -22,13 +22,17 @@ Go Core API (QNCApp/services/go) ───▶ Python/ML-воркеры (REST/gRP
 | ------- | ---- | --------------- |
 | Клиент | `QNCApp/apps/client` | UI, только через Go API. Прямой доступ к Python запрещён. |
 | Core API | `QNCApp/services/go` | Роутинг, аутентификация, сессии, прокси к Python/ClickHouse. |
-| Python/ML | `QNCApp/services/python/scientific_parser` | Парсинг VK, автопланирование, диспатч, интеграция с ClearML. |
+| scientific_parser | `QNCApp/services/python/scientific_parser` | Парсинг соцсетей (VK, Telegram, YouTube, RCSB PDB, NCBI PubMed, ClinicalTrials.gov). |
+| cs_nmd | `QNCApp/services/python/cs_nmd` | Молекулярный датасет: 8 сущностей cs_nmd (молекулы, конформеры, таргеты, ГЭБ, атласы мозга, фармсессии, нейровизуализация, когнитомы). |
+| molecular | `QNCApp/services/python/molecular` | Фармакологическое моделирование: энтальпия (ΔH_bind), докинг лиганд-белок. |
 
 ### Взаимодействие
 
 - **Flutter → Go API**: только HTTP/REST. Прямое подключение к Python запрещено.
 - **Go API ↔ Python**: REST/HTTP (основной канал), gRPC — опционально, требует явного одобрения оператора и формализованного контракта.
   - Go API проксирует запрос на парсинг: `POST /api/v1/proxy/parse` → `POST http://localhost:8000/parse`
+  - Go API проксирует CS-NMD запросы на `http://localhost:8001/api/v1/cs-nmd/*`
+  - Go API проксирует молекулярное моделирование на `http://localhost:8002/api/v1/molecular/*`
 - **Go API → ClickHouse**: нативный клиент.
 - **Python → ClickHouse**: нативный драйвер.
 - Версионирование API: `/api/v1`, при breaking change — `/api/v2`.
@@ -305,9 +309,12 @@ erDiagram
 | Стек | Инструмент | Где хранятся | Команда применения |
 |------|-----------|--------------|-------------------|
 | Go | `golang-migrate/migrate` | `QNCApp/services/go/migrations/` | `migrate -path ... -database ... up` |
-| Python | Alembic | `QNCApp/services/python/scientific_parser/db/migrations/versions/` | `pixi run alembic upgrade head` |
+| Python (scientific_parser) | Alembic | `QNCApp/services/python/scientific_parser/db/migrations/versions/` | `pixi run alembic upgrade head` |
+| Python (cs_nmd) | Alembic | `QNCApp/services/python/cs_nmd/db/migrations/versions/` | `pixi run alembic -c QNCApp/services/python/cs_nmd/alembic.ini upgrade head` |
 
 Выбран `golang-migrate/migrate` для Go: чистый Go, поддержка PostgreSQL «из коробки», CLI для up/down, возможность встроить как библиотеку для авто-применения при старте.
+
+Схема `cs_nmd` владеется Python-сервисом `cs_nmd`. Все миграции для `cs_nmd` лежат в `QNCApp/services/python/cs_nmd/db/migrations/`.
 
 ## 8. Модуль энтальпийных дескрипторов (ΔH_bind)
 
@@ -343,7 +350,7 @@ erDiagram
 
 ### 9.2 API эндпоинты
 
-Все эндпоинты доступны через Go Core API (прокси к Python/ML-воркеру) и напрямую через Python FastAPI:
+Все эндпоинты доступны через Go Core API (прокси к Python/ML-воркеру на порт 8001) и напрямую через Python FastAPI на порту 8001:
 
 | Метод | Путь | Описание |
 |-------|------|----------|
@@ -352,8 +359,10 @@ erDiagram
 | `GET` | `/api/v1/cs-nmd/molecules` | Список молекул с пагинацией |
 | `POST` | `/api/v1/cs-nmd/conformer-ensembles` | Создать ансамбль конформаций |
 | `GET` | `/api/v1/cs-nmd/conformer-ensembles/{ensemble_id}` | Получить ансамбль по ID |
+| `GET` | `/api/v1/cs-nmd/conformer-ensembles` | Список ансамблей с пагинацией |
 | `POST` | `/api/v1/cs-nmd/target-interactions` | Создать взаимодействие лиганд-мишень |
 | `GET` | `/api/v1/cs-nmd/target-interactions/{interaction_id}` | Получить взаимодействие по ID |
+| `GET` | `/api/v1/cs-nmd/target-interactions` | Список взаимодействий с пагинацией |
 | `POST` | `/api/v1/cs-nmd/pk-bbb-profiles` | Создать профиль ГЭБ |
 | `GET` | `/api/v1/cs-nmd/pk-bbb-profiles/{pk_id}` | Получить профиль ГЭБ по ID |
 | `GET` | `/api/v1/cs-nmd/pk-bbb-profiles` | Список профилей ГЭБ с пагинацией |
@@ -372,7 +381,7 @@ erDiagram
 
 ### 9.3 Правила работы со схемой `cs_nmd`
 
-1. Схема `cs_nmd` владеет Python-сервисом (Alembic миграции).
+1. Схема `cs_nmd` владеет Python-сервисом `cs_nmd` (Alembic миграции).
 2. Cross-schema Foreign Keys не используются (связи через mol_id на уровне приложения).
 3. Go API не создает таблицы в `cs_nmd` напрямую — только читает/пишет через свои эндпоинты, проксируя в Python при необходимости.
 4. Все таблицы содержат мягкое удаление: `created_at`, `updated_at`, `deleted_at`, `archived_at`.

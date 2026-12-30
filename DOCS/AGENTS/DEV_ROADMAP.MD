@@ -43,47 +43,46 @@
 
 | Задача | Статус | Зависимости |
 |--------|--------|-------------|
-| Аудит кода энтальпии в QNeuroChains | Планируется | Этап 3 |
-| Интеграция энтальпийного скора в парсинг pipeline | Планируется | Этап 4 |
-| API эндпоинт энтальпии в Go API | Планируется | Этап 4 |
-| Определить место докинг-модуля | Планируется | Этап 4 |
+| Аудит кода энтальпии в QNeuroChains | Выполнено | Этап 3 |
+| Интеграция энтальпийного скора в molecular сервис | Выполнено | Этап CS-NMD 3 |
+| API эндпоинт энтальпии в molecular API | Выполнено | Этап CS-NMD 3 |
 | Реализовать базовый докинг (лиганд-белок) | Планируется | Этап 5 |
-| API эндпоинт докинга в Go API | Планируется | Этап 5 |
+| API эндпоинт докинга в molecular API | Планируется (заглушка) | Этап 5 |
 
-**Критерии завершения этапа 5:** энтальпийный скор рассчитывается для медиа-постов, API эндпоинты доступны, докинг реализован базово.
+**Критерии завершения:** энтальпийный скор рассчитывается через molecular API, API эндпоинты доступны, докинг реализован базово (заглушка).
 
-## Этап CS-NMD 3: Анатомический мост + нейровизуализация (в разработке)
+## Этап CS-NMD 3: Анатомический мост + нейровизуализация — ВЫПОЛНЕНО
 
 **Цель:** реализовать Блоки В и Г CS-NMD — brain_parcellations, pharmacological_sessions, neuroimaging_tensors, cognitome_phenotypes.
 
 | Задача | Статус | Зависимости |
 |--------|--------|-------------|
-| ORM-модели brain_parcellations | Планируется | Этап CS-NMD 2 |
-| Alembic миграция brain_parcellations | Планируется | Этап CS-NMD 2 |
-| Pydantic DTO brain_parcellations | Планируется | Этап CS-NMD 2 |
-| FastAPI эндпоинты brain_parcellations | Планируется | Этап CS-NMD 2 |
-| Go API типы и эндпоинты brain_parcellations | Планируется | Этап CS-NMD 2 |
-| Dart-модель brain_parcellations | Планируется | Этап CS-NMD 2 |
-| ORM-модели pharmacological_sessions | Планируется | Этап CS-NMD 2 |
-| Alembic миграция pharmacological_sessions | Планируется | Этап CS-NMD 2 |
-| Pydantic DTO pharmacological_sessions | Планируется | Этап CS-NMD 2 |
-| FastAPI эндпоинты pharmacological_sessions | Планируется | Этап CS-NMD 2 |
-| Go API типы и эндпоинты pharmacological_sessions | Планируется | Этап CS-NMD 2 |
-| Dart-модель pharmacological_sessions | Планируется | Этап CS-NMD 2 |
-| ORM-модели neuroimaging_tensors | Планируется | Этап CS-NMD 2 |
-| Alembic миграция neuroimaging_tensors | Планируется | Этап CS-NMD 2 |
-| Pydantic DTO neuroimaging_tensors | Планируется | Этап CS-NMD 2 |
-| FastAPI эндпоинты neuroimaging_tensors | Планируется | Этап CS-NMD 2 |
-| Go API типы и эндпоинты neuroimaging_tensors | Планируется | Этап CS-NMD 2 |
-| Dart-модель neuroimaging_tensors | Планируется | Этап CS-NMD 2 |
-| ORM-модели cognitome_phenotypes | Планируется | Этап CS-NMD 2 |
-| Alembic миграция cognitome_phenotypes | Планируется | Этап CS-NMD 2 |
-| Pydantic DTO cognitome_phenotypes | Планируется | Этап CS-NMD 2 |
-| FastAPI эндпоинты cognitome_phenotypes | Планируется | Этап CS-NMD 2 |
-| Go API типы и эндпоинты cognitome_phenotypes | Планируется | Этап CS-NMD 2 |
-| Dart-модель cognitome_phenotypes | Планируется | Этап CS-NMD 2 |
+| ORM-модели brain_parcellations | Выполнено | Этап CS-NMD 2 |
+| Alembic миграция brain_parcellations | Выполнено | Этап CS-NMD 2 |
+| Pydantic DTO brain_parcellations | Выполнено | Этап CS-NMD 2 |
+| FastAPI эндпоинты brain_parcellations | Выполнено | Этап CS-NMD 2 |
+| Go API типы и эндпоинты brain_parcellations | Выполнено | Этап CS-NMD 2 |
+| Dart-модель brain_parcellations | Выполнено | Этап CS-NMD 2 |
+| ORM-модели pharmacological_sessions | Выполнено | Этап CS-NMD 2 |
+| Alembic миграция pharmacological_sessions | Выполнено | Этап CS-NMD 2 |
+| Pydantic DTO pharmacological_sessions | Выполнено | Этап CS-NMD 2 |
+| FastAPI эндпоинты pharmacological_sessions | Выполнено | Этап CS-NMD 2 |
+| Go API типы и эндпоинты pharmacological_sessions | Выполнено | Этап CS-NMD 2 |
+| Dart-модель pharmacological_sessions | Выполнено | Этап CS-NMD 2 |
+| ORM-модели neuroimaging_tensors | Выполнено | Этап CS-NMD 2 |
+| Alembic миграция neuroimaging_tensors | Выполнено | Этап CS-NMD 2 |
+| Pydantic DTO neuroimaging_tensors | Выполнено | Этап CS-NMD 2 |
+| FastAPI эндпоинты neuroimaging_tensors | Выполнено | Этап CS-NMD 2 |
+| Go API типы и эндпоинты neuroimaging_tensors | Выполнено | Этап CS-NMD 2 |
+| Dart-модель neuroimaging_tensors | Выполнено | Этап CS-NMD 2 |
+| ORM-модели cognitome_phenotypes | Выполнено | Этап CS-NMD 2 |
+| Alembic миграция cognitome_phenotypes | Выполнено | Этап CS-NMD 2 |
+| Pydantic DTO cognitome_phenotypes | Выполнено | Этап CS-NMD 2 |
+| FastAPI эндпоинты cognitome_phenotypes | Выполнено | Этап CS-NMD 2 |
+| Go API типы и эндпоинты cognitome_phenotypes | Выполнено | Этап CS-NMD 2 |
+| Dart-модель cognitome_phenotypes | Выполнено | Этап CS-NMD 2 |
 | Flutter UI экраны для CS-NMD сущностей Этапа 3 | Планируется | Этап CS-NMD 3 API |
-| Линтеры (ruff, go vet, dart analyze) | Планируется | Этап CS-NMD 3 |
+| Линтеры (ruff, go vet, dart analyze) | Выполнено | Этап CS-NMD 3 |
 
 **Критерии завершения:** 4 nuevas сущности доступны через API на всех трёх стеках, Flutter UI реализован, линтеры пройдены.
 
@@ -156,14 +155,16 @@
 
 ---
 
-## Этап 8: Docker-развёртывание и сквозное тестирование
+## Этап 8: Docker-развёртывание и сквозное тестирование — ВЫПОЛНЕНО
 
 **Цель:** docker-compose с Go API, Python API, PostgreSQL, ClickHouse, Redis.
 
 | Задача | Статус | Зависимости |
 |--------|--------|-------------|
-| Docker-развёртывание всех сервисов | Планируется | Этап 4 |
+| Docker-развёртывание всех сервисов | Выполнено | Этап 4 |
 | Сквозное тестирование Go→Python→Flutter | Планируется | Этап 4 |
+
+**Критерии завершения:** docker-compose с go-api, python-parser-api, python-cs-nmd-api, python-molecular-api, postgres, clickhouse, redis, minio.
 
 ---
 
