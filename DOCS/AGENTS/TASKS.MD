@@ -86,7 +86,7 @@
 - [x] **FastAPI эндпоинты cognitome_phenotypes** — `POST/GET /api/v1/cs-nmd/cognitome-phenotypes`
 - [x] **Go API типы и эндпоинты cognitome_phenotypes** — struct, DTO, handler, роуты
 - [x] **Dart-модель cognitome_phenotypes** — `lib/models/cs_nmd.dart`
-- [ ] **Flutter UI экраны для CS-NMD сущностей Этапа 3** — реестр молекул, деталь молекулы, фармакологические сессии, нейровизуализация
+- [x] **Flutter UI экраны для CS-NMD сущностей Этапа 3** — реестр молекул, деталь молекулы, фармакологические сессии, нейровизуализация, когнитомы
 - [x] **Линтеры Этапа 3** — `ruff check`, `ruff format`, `go vet`, `go build`, `fvm dart analyze`
 
 ## 7. Docker-развертывание и сквозное тестирование (Приоритет High) — ВЫПОЛНЕНО
@@ -96,10 +96,11 @@
 
 ## 8. Научные парсеры (RCSB PDB, NCBI PubMed, ClinicalTrials.gov) (Приоритет High)
 
-- [ ] **RCSB PDB парсер** — `RCSBParser(BaseParser)` через REST API `search.rcsb.org`, получение PDB ID, метаданных структуры белка
-- [ ] **NCBI PubMed парсер** — `NCBIParser(BaseParser)` через E-utilities API `eutils.ncbi.nlm.nih.gov`, поиск статей, получение абстрактов
-- [ ] **ClinicalTrials.gov парсер** — `ClinicalTrialsParser(BaseParser)` через REST API `clinicaltrials.gov/api/v2/studies`, получение клинических исследований
-- [ ] **Регистрация всех научных парсеров в фабрике** — `factory.register("pdb", RCSBParser())`, `factory.register("pubmed", NCBIParser())`, `factory.register("clinicaltrials", ClinicalTrialsParser())`
+- [x] **RCSB PDB парсер** — `RCSBParser(BaseParser)` через REST API `search.rcsb.org`, получение PDB ID, метаданных структуры белка. Зарегистрирован в фабрике как `rcsb` (`main.py`).
+- [x] **NCBI PubMed парсер** — `PubMedParser(BaseParser)` через E-utilities API `eutils.ncbi.nlm.nih.gov`, поиск статей, получение абстрактов. Зарегистрирован в фабрике как `pubmed` (`pubmed_parser.py`, `main.py`).
+- [x] **ClinicalTrials.gov парсер** — `ClinicalTrialsParser(BaseParser)` через REST API `clinicaltrials.gov/api/v2/studies`, получение клинических исследований. Зарегистрирован в фабрике как `clinicaltrials` (`clinicaltrials_parser.py`, `main.py`).
+- [x] **Регистрация всех научных парсеров в фабрике** — `factory.register("vk", VKParser())`, `factory.register("telegram", TelegramParser())`, `factory.register("youtube", YouTubeParser())`, `factory.register("vk_video", VKVideoParser())`, `factory.register("rcsb", RCSBParser())`, `factory.register("pubmed", PubMedParser())`, `factory.register("clinicaltrials", ClinicalTrialsParser())` в `main.py`.
+- [ ] **Medach.pro / Biomolecula.ru** — отложено. Нет открытого API, веб-скрапинг выходит за архитектурный контракт (парсеры работают только через REST API).
 
 ## Определение готовности (Definition of Done) для каждой задачи
 
